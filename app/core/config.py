@@ -18,6 +18,12 @@ class Settings(BaseSettings):
     DATA_MODE: str = "mock"
     DATA_DIR: Path = ROOT_DIR / "data" / "package"
     RUNTIME_DIR: Path = ROOT_DIR / "runtime"
+    # Package library (real mode): every sub-folder of PACKAGES_DIR holding DPR files can be selected in the UI,
+    # and uploaded zips are unpacked into PACKAGES_DIR/uploads/. ACTIVE_PACKAGE is set by that selection
+    # ("" = the package in DATA_DIR above); each package keeps its analysis and evaluations apart.
+    PACKAGES_DIR: Path = ROOT_DIR / "data"
+    ACTIVE_PACKAGE: str = ""
+    UPLOAD_MAX_MB: int = 2048
 
     # One line to switch to PostgreSQL in production, e.g. postgresql+psycopg://user:pass@host/db
     DATABASE_URL: str = f"sqlite:///{(ROOT_DIR / 'runtime' / 'dpr_review.db').as_posix()}"
@@ -52,8 +58,13 @@ class Settings(BaseSettings):
     CRITERIA_FILE: Path = ROOT_DIR / "app" / "criteria" / "criteria_pack.yaml"
 
     @property
+    def package_runtime(self) -> Path:
+        """Where this package's analysis, evaluations and revisions live (runtime/ for the DATA_DIR package)."""
+        return self.RUNTIME_DIR if not self.ACTIVE_PACKAGE else self.RUNTIME_DIR / "packages" / self.ACTIVE_PACKAGE
+
+    @property
     def analysis_dir(self) -> Path:
-        return self.RUNTIME_DIR / "analysis"
+        return self.package_runtime / "analysis"
 
 
 settings = Settings()

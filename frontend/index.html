@@ -58,6 +58,9 @@ body{margin:0;background:#f5f5f7;-webkit-font-smoothing:antialiased;font-family:
     <div style="display:flex;flex-direction:column;line-height:1.2"><span style="font-size:12px;opacity:.55">Project</span><span style="font-weight:600">{{ project.short_name }}</span></div>
     <div style="display:flex;flex-direction:column;line-height:1.2"><span style="font-size:12px;opacity:.55">Package</span><span style="font-weight:600">{{ project.stage }} · Rev {{ project.revision }}</span></div>
   </template>
+  <div v-if="library" style="display:flex;flex-direction:column;line-height:1.2"><label for="pkgsel" style="font-size:12px;opacity:.55;margin:0">DPR package</label>
+    <div style="display:flex;gap:6px;align-items:center"><select id="pkgsel" :value="activePkg" @change="selectPackage($event.target.value)" :disabled="isRunning||busy" title="Packages found in the data folder and uploads" style="height:22px;max-width:190px;border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:6px;font:inherit;font-weight:600;padding:0 4px"><option v-for="p in packagesRaw" :key="p.id" :value="p.id" style="color:#1d1d1f">{{ p.name }}{{ p.analysed ? '' : ' · not analysed' }}</option></select>
+    <label title="Upload a DPR package as one .zip (PDF, Excel, PowerPoint, KMZ files)" style="margin:0;cursor:pointer;font-size:12px;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:1px 7px">＋ Upload .zip<input type="file" accept=".zip" @change="uploadPackage" style="display:none" :disabled="isRunning||busy"></label></div></div>
   <div style="display:flex;flex-direction:column;line-height:1.2"><span style="font-size:12px;opacity:.55">Last run</span><span :style="{fontWeight:600,color:runChip.c}" aria-live="polite">{{ runChip.l }}</span></div>
   <button @click="startRun()" :disabled="isRunning" style="height:26px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;border-radius:7px;padding:0 10px;cursor:pointer;font-size:12px">↻ Run analysis</button>
   <span v-if="project && project.synthetic" title="All values on screen are fictional demo data" style="border:1px solid #ffd88a;color:#ffd88a;border-radius:980px;padding:1px 9px;font-size:11px;font-weight:600;letter-spacing:.02em">SYNTHETIC DEMO DATA</span>
@@ -420,9 +423,9 @@ body{margin:0;background:#f5f5f7;-webkit-font-smoothing:antialiased;font-family:
             <div v-for="r in g.rows" :key="r.f" class="mono" style="display:grid;grid-template-columns:1fr 110px 110px;gap:10px;padding:5px 16px;border-top:1px solid #ececf0;font-size:12px"><span style="font-family:var(--sans);font-size:13px">{{ r.f }}</span><span>{{ r.p }}</span><span>{{ r.r }}</span></div>
             <div style="padding:8px 16px;border-top:1px solid #ececf0;font-size:12px;display:flex;flex-direction:column;gap:2px"><span>{{ g.faL }}: <b class="mono">{{ g.fa }}</b></span><span>{{ g.locL }}: <b class="mono">{{ g.loc }}</b></span></div>
           </div>
-          <div v-if="evals.length<2" style="padding:12px 16px;display:flex;flex-direction:column;gap:6px">
+          <div style="grid-column:1/-1;padding:12px 16px;display:flex;flex-direction:column;gap:6px;border-top:1px solid #ececf0">
             <span style="font-weight:600">Engineer-confirmed · pending</span>
-            <span class="sub">No engineer has reviewed these findings yet, so none is presented as engineer-confirmed. Severity and requests stay suggestions for the officer.</span>
+            <span class="sub">No engineer has reviewed these findings yet, so none is presented as engineer-confirmed. The sets above are measured against the package's own sources and synthetic edits; severity and requests stay suggestions for the officer.</span>
             <span class="sub">{{ evalNote }}</span>
           </div>
         </div>
@@ -545,7 +548,7 @@ const App={
   template:'#tpl',
   data(){return {
     loaded:false,loadErr:null,
-    project:null,run:null,filesRaw:[],delivRaw:[],obs:[],hk:[],corridor:null,matchesRaw:[],coverage:null,revisions:null,regRaw:[],criteria:null,
+    project:null,run:null,packagesRaw:[],filesRaw:[],delivRaw:[],obs:[],hk:[],corridor:null,matchesRaw:[],coverage:null,revisions:null,regRaw:[],criteria:null,
     evidence:{},
     scr:'overview',obsId:null,editing:false,draft:'',dismissing:false,reason:'',remark:'',
     f:{...EMPTY_F},qi:0,qtab:'eng',lb:null,lbReturn:null,zoom:1,range:null,brush:null,hover:null,sel:null,cls:{},chMode:'design',rev:'all',
@@ -567,9 +570,9 @@ const App={
     async loadAll(){
       this.loadErr=null;
       try{
-        const [project,run,files,deliv,obs,hk,corridor,matches,coverage,revisions,reg,criteria]=await Promise.all(
-          ['/api/project','/api/run','/api/files','/api/deliverables','/api/observations','/api/housekeeping','/api/corridor','/api/matches','/api/coverage','/api/revisions','/api/register','/api/criteria'].map(u=>api.get(u)));
-        Object.assign(this,{project,run,filesRaw:files,delivRaw:deliv,obs,hk,corridor,matchesRaw:matches,coverage,revisions,regRaw:reg,criteria});
+        const [project,run,files,deliv,obs,hk,corridor,matches,coverage,revisions,reg,criteria,packages]=await Promise.all(
+          ['/api/project','/api/run','/api/files','/api/deliverables','/api/observations','/api/housekeeping','/api/corridor','/api/matches','/api/coverage','/api/revisions','/api/register','/api/criteria','/api/packages'].map(u=>api.get(u)));
+        Object.assign(this,{project,run,packagesRaw:packages,filesRaw:files,delivRaw:deliv,obs,hk,corridor,matchesRaw:matches,coverage,revisions,regRaw:reg,criteria});
         if(!this.range)this.range=[...corridor.extent];
         if(!Object.keys(this.cls).length){const c={};Object.keys(corridor.asset_types).forEach(k=>c[k]=1);this.cls=c;}
         if(this.sel==null){const firstConflict=corridor.assets.find(a=>Object.values(a.claims).some(x=>x.state==='conflict'));this.sel=firstConflict?firstConflict.id:null;}
@@ -600,6 +603,33 @@ const App={
       finally{this.busy=false;}
     },
     obsEvent(id,body,msg){return this.act(()=>api.post(`/api/observations/${encodeURIComponent(id)}/events`,{...body,reviewer:this.reviewer.trim()}),msg);},
+    async selectPackage(id){
+      if(id===this.activePkg)return;
+      this.busy=true;
+      try{
+        this.packagesRaw=await api.post('/api/packages/select',{id});
+        Object.assign(this,{range:null,cls:{},sel:null,evidence:{},obsId:null,f:{...EMPTY_F},qi:0});
+        await this.loadAll();
+        const p=this.packagesRaw.find(x=>x.active);
+        this.flash('Now reviewing '+(p?p.name:id)+(p&&!p.analysed?' · click Run analysis':''));
+        this.go('overview');
+      }catch(e){this.flash('Could not switch package: '+e.message);}
+      finally{this.busy=false;}
+    },
+    async uploadPackage(ev){
+      const file=ev.target.files&&ev.target.files[0];ev.target.value='';
+      if(!file)return;
+      this.busy=true;this.flash('Uploading '+file.name+' …');
+      try{
+        const fd=new FormData();fd.append('file',file);
+        const r=await fetch('/api/packages/upload',{method:'POST',body:fd});
+        const j=await r.json();
+        if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:r.statusText);
+        this.packagesRaw=await api.get('/api/packages');
+        this.flash('Uploaded '+j.name+' · '+j.files+' files · select it in “DPR package”, then Run analysis');
+      }catch(e){this.flash('Upload failed: '+e.message);}
+      finally{this.busy=false;}
+    },
     async startRun(simulate){
       try{this.run=await api.post('/api/run'+(simulate==='fail'?'?simulate=fail':''));this.flash('Run '+this.run.id+' started · '+this.run.files.length+' files queued');this.pollRun();}
       catch(e){this.flash('Could not start run: '+e.message);}
@@ -679,6 +709,8 @@ const App={
     isRunning(){return this.run&&this.run.status==='running';},
     notRunning(){return !this.isRunning;},
     isFailed(){return this.run&&this.run.status==='failed';},
+    library(){return this.packagesRaw.length&&this.packagesRaw[0].source!=='demo';},
+    activePkg(){const p=this.packagesRaw.find(x=>x.active);return p?p.id:'';},
     runChip(){const r=this.run;if(!r)return {l:'—',c:'#fff'};
       if(r.status==='running'){const done=r.files.filter(f=>f.pct===100).length;return {l:'◌ Analysing · '+done+' / '+r.files.length+' files',c:'#ffd88a'};}
       if(r.status==='failed')return {l:'✗ Stopped · stage '+r.stage+' / '+r.stage_total,c:'#ffb3ab'};
@@ -809,7 +841,7 @@ const App={
       return [['Files',f.files+' ('+f.pages+' pages · '+f.sheets+' sheets · '+f.slides+' slides)'],['Elapsed',r.elapsed_s!=null?dur(r.elapsed_s):'not timed (synthetic demo package)'],['Machine',f.machine],['Extractor',f.extractor_version],['Request drafter',f.request_drafter],['OCR',f.ocr||'not used'],['Criteria pack',f.criteria_pack],['Run ID',r.id+(r.started_at?' · '+new Date(r.started_at).toLocaleString():'')]].map(([k,v])=>({k,v}));},
     hasEval(){return !!(this.coverage&&this.coverage.evaluation);},
     evals(){const e=this.coverage&&this.coverage.evaluation;if(!e)return [];return e.sets.map(s=>({name:s.name,sub:s.description,rows:s.rows.map(r=>({f:r.family,p:ratio(r.precision),r:ratio(r.recall)})),fa:ratio(s.false_alerts),loc:ratio(s.locator_hits),faL:s.false_alerts_label||'False alerts on clean controls',locL:s.locator_label||'Evidence locator lands on correct region'}));},
-    evalNote(){const c=this.coverage;if(!c)return '';const l=c.held_out_labelled;return c.held_out_frozen_on?'Team-labelled extraction set frozen on '+c.held_out_frozen_on+(l?' · labelled '+l.n+' / '+l.d+' rows':'')+'; scored once labelling is complete.':'Held-out set not yet frozen.';},
+    evalNote(){const c=this.coverage;if(!c)return '';const l=c.held_out_labelled;return c.held_out_frozen_on?'Held-out extraction set frozen on '+c.held_out_frozen_on+(l?' · '+l.n+' / '+l.d+' rows checked against the source':'')+(l&&l.n<l.d?'; scored as rows are checked.':'.'):'Held-out set not yet frozen.';},
     // revisions
     revFrom(){return this.revisions?this.revisions.from_rev:null;},
     revTo(){return this.revisions?this.revisions.to_rev:null;},

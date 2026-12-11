@@ -337,7 +337,7 @@ def run(copies: int = 6, seed: int = 2026, log=print) -> dict:
     deck = ingest_service.find(files, "patsc", ext=".pptx")
     _, _, _, summary_p = patsc_ppt.extract(deck.path, deck.rel)
     summary_p_classes = {cls: (n, loc.text, note) for cls, (n, loc, note) in summary_p.items()}
-    work = settings.RUNTIME_DIR / "seeded"
+    work = settings.package_runtime / "seeded"
     rng = random.Random(seed)
     plans = _plan(baseline, summary_p_classes, copies, rng)
 
@@ -376,7 +376,7 @@ def run(copies: int = 6, seed: int = 2026, log=print) -> dict:
     summary = _summarise(results, len(clean_ids))
     out = {"run_on": date.today().isoformat(), "seed": seed, "copies": copies, "summary": summary,
            "results": [asdict(r) for r in results]}
-    path = settings.RUNTIME_DIR / "eval" / "evaluation.json"
+    path = settings.package_runtime / "eval" / "evaluation.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
     log(json.dumps(summary, indent=1))
@@ -421,13 +421,15 @@ def as_coverage(ev: dict) -> dict:
          "rows": rows, "false_alerts": s["false_alerts"], "locator_hits": s["locator_hits"]}]}
 
 
-# ---------------------------------------------------------------- held-out extraction set (team-labelled)
+# ---------------------------------------------------------------- held-out extraction set (labelled by scripts/check_heldout.py)
 HELDOUT_CLASSES = ("MJB", "MNB", "BOX", "HPC", "VUP", "LVUP", "PUP")
 HELDOUT_COLS = ["row_id", "asset_class", "sch_b_chainage", "sch_b_value", "sch_b_locator", "source", "tool_value", "tool_locator",
                 "label_link_correct", "label_value_correct", "label_note"]
 
 
 def heldout_path() -> Path:
+    if settings.ACTIVE_PACKAGE:
+        return settings.package_runtime / "eval" / "heldout.csv"
     return settings.DATA_DIR.parent / "eval" / "heldout.csv"
 
 
@@ -481,7 +483,7 @@ def heldout_status() -> dict | None:
 
 
 def score_heldout() -> dict | None:
-    """The team-labelled extraction set as an evaluation set, once any row is labelled.
+    """The held-out extraction set as an evaluation set, once any row is labelled (scripts/check_heldout.py, or by hand).
     Per source: precision = linked rows whose value is right / linked rows labelled;
     recall = correct links / rows where the structure really is in the source."""
     import csv
@@ -506,7 +508,38 @@ def score_heldout() -> dict | None:
         wrong += len(linked) - len(good_link)
         linked_all += len(linked)
         loc_ok += len(good_link)
-    return {"name": "Team-labelled extraction",
-            "description": f"{held['labelled']} of {held['rows']} frozen rows labelled by the team (frozen {held['frozen_on']}); not engineer-reviewed",
+    visual = sum(1 for r in data if "visual check" in r.get("label_note", ""))
+    return {"name": "Independent source check (AI-assisted)",
+            "description": f"{held['labelled']} of {held['rows']} frozen rows (frozen {held['frozen_on']}) re-read from the source by a second reader "
+                           "that shares no parsing code with the extractors: raw worksheet rows, raw slide tables, OCR of each drawing callout"
+                           + (f" ({visual} unreadable crops checked visually)" if visual else "")
+                           + ". Every frozen row was one the tool had linked, so this measures link and value correctness, not misses. "
+                             "Not engineer-reviewed.",
             "rows": rows, "false_alerts": {"n": wrong, "d": linked_all}, "locator_hits": {"n": loc_ok, "d": linked_all},
             "false_alerts_label": "Linked to the wrong structure", "locator_label": "Locator opens the right row"}
+
+
+# ---------------------------------------------------------------- evidence behind the visible observations (scripts/check_evidence.py)
+def evidence_check_set() -> dict | None:
+    """Every evidence tile behind the officer's queue, re-read from its source by a second reader."""
+    path = settings.package_runtime / "eval" / "evidence_check.json"
+    if not path.exists():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    printed = [x for x in data if x["status"] in ("confirmed", "contradicted", "unreadable")]
+    names = {"S": "Schedules (A, B, D)", "D": "P&P drawings", "P": "PATSC deck", "E": "Cost estimate", "C": "Curve report"}
+    rows = []
+    for src, name in names.items():
+        rs = [x for x in printed if x.get("source") == src]
+        if rs:
+            ok = sum(x["status"] == "confirmed" for x in rs)
+            rows.append({"family": f"{name} values shown as evidence", "precision": {"n": ok, "d": len(rs)}, "recall": {"n": ok, "d": len(rs)}})
+    visual = sum("visual check" in x.get("why", "") for x in printed)
+    derived = sum(x["status"] == "derived" for x in data)
+    wrong = sum(x["status"] == "contradicted" for x in printed)
+    return {"name": "Evidence behind the queue (AI-assisted)",
+            "description": f"All {len(data)} evidence tiles of the visible observations re-read from the cited spot by a second reader "
+                           f"(OCR of the page region, raw cells, raw slide rows){f'; {visual} OCR misreads settled by looking at the crop' if visual else ''}; "
+                           f"{derived} tiles are tallies the tool counted, not printed values. Not engineer-reviewed.",
+            "rows": rows, "false_alerts": {"n": wrong, "d": len(printed)}, "locator_hits": {"n": len(printed) - wrong, "d": len(printed)},
+            "false_alerts_label": "Shown value not found at the cited spot", "locator_label": "Cited spot shows the stated value"}

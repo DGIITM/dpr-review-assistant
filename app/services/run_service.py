@@ -58,6 +58,17 @@ def current() -> Run:
                last_complete_run=s["last_complete"])
 
 
+def is_running() -> bool:
+    with _lock:
+        return _state["status"] == "running"
+
+
+def reset_session() -> None:
+    """After a package switch: report that package's analysis on disk, as at server start."""
+    with _lock:
+        _state.update(seq=0, status="complete", started=None, elapsed=None, stage=5, files=[], message="", last_complete=None)
+
+
 def start(simulate_failure: bool = False) -> Run:
     with _lock:
         if _state["status"] == "running":

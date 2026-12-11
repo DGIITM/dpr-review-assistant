@@ -214,8 +214,8 @@ def matches() -> list[MatchPair]:
 def coverage() -> Coverage:
     cov = dict(_raw()["coverage"])
     if is_real():  # the seeded evaluation is run separately (scripts/run_seeded_eval.py) and survives re-analysis
-        path = settings.RUNTIME_DIR / "eval" / "evaluation.json"
-        from app.services.eval_service import as_coverage, heldout_status, score_heldout
+        path = settings.package_runtime / "eval" / "evaluation.json"
+        from app.services.eval_service import as_coverage, evidence_check_set, heldout_status, score_heldout
         if path.exists():
             cov["evaluation"] = as_coverage(json.loads(path.read_text(encoding="utf-8")))
         labelled = score_heldout()
@@ -224,6 +224,9 @@ def coverage() -> Coverage:
         from app.services import ocr_eval_service
         if ocr_eval_service.result_path().exists() and cov.get("evaluation"):
             cov["evaluation"]["sets"].append(ocr_eval_service.as_set(json.loads(ocr_eval_service.result_path().read_text(encoding="utf-8"))))
+        ev_check = evidence_check_set()
+        if ev_check and cov.get("evaluation"):
+            cov["evaluation"]["sets"].append(ev_check)
         from app.services import layout_eval_service
         if layout_eval_service.result_path().exists() and cov.get("evaluation"):
             cov["evaluation"]["sets"].append(layout_eval_service.as_set(json.loads(layout_eval_service.result_path().read_text(encoding="utf-8"))))

@@ -30,7 +30,7 @@ SRC = {"S": "SCH", "D": "DWG", "P": "PPT", "E": "EST", "C": "CRV", "M": "MAIN"}
 
 
 def r2_dir() -> Path:
-    return settings.RUNTIME_DIR / "revisions" / "R2"
+    return settings.package_runtime / "revisions" / "R2"
 
 
 def diff_path() -> Path:

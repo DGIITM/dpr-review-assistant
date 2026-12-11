@@ -32,7 +32,7 @@ SCANS = [  # (label, dpi, noise sigma in grey levels)
 
 
 def result_path() -> Path:
-    return settings.RUNTIME_DIR / "eval" / "ocr_eval.json"
+    return settings.package_runtime / "eval" / "ocr_eval.json"
 
 
 def make_scan(src: Path, out: Path, dpi: int, noise: float, seed: int = 2026) -> Path:
@@ -82,7 +82,7 @@ def run(progress=print) -> dict:
     out = {"run_on": date.today().isoformat(), "engine": textlayer.engine_version(), "document": "Schedule B",
            "pages": None, "scans": []}
     for label, dpi, noise in SCANS:
-        scan = make_scan(fi.path, settings.RUNTIME_DIR / "eval" / "ocr" / f"schedule_b_{dpi}dpi_n{noise}.pdf", dpi, noise)
+        scan = make_scan(fi.path, settings.package_runtime / "eval" / "ocr" / f"schedule_b_{dpi}dpi_n{noise}.pdf", dpi, noise)
         textlayer.reset()
         t0 = time.monotonic()
         got, got_sum, _ = sched_b.extract(scan, fi.rel)

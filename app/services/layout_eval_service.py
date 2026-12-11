@@ -37,11 +37,11 @@ from app.services.extract.normalise import parse_chainage
 
 
 def result_path() -> Path:
-    return settings.RUNTIME_DIR / "eval" / "layout_eval.json"
+    return settings.package_runtime / "eval" / "layout_eval.json"
 
 
 def _dir() -> Path:
-    d = settings.RUNTIME_DIR / "eval" / "layout"
+    d = settings.package_runtime / "eval" / "layout"
     d.mkdir(parents=True, exist_ok=True)
     return d
 

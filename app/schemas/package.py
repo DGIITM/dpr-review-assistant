@@ -224,7 +224,7 @@ class Coverage(BaseModel):
     ocr_pages: list[OcrPage] = []  # pages without a text layer that were read by OCR
     evaluation: Evaluation | None = None  # None until a real evaluation run exists
     held_out_frozen_on: str | None = None
-    held_out_labelled: Ratio | None = None  # team-labelled extraction set: rows labelled / rows frozen
+    held_out_labelled: Ratio | None = None  # held-out extraction set: rows labelled / rows frozen
 
 
 # ---- revisions -------------------------------------------------------------
@@ -302,3 +302,19 @@ class Evidence(BaseModel):
     sheet: str | None = None
     grid: list[list[str]] | None = None
     highlight: tuple[int, int, int, int] | None = None  # [r0, c0, r1, c1] inclusive, into grid
+
+
+class PackageEntry(BaseModel):
+    """A DPR package the desk can review (package library). `location` is relative to the project folder."""
+    id: str
+    name: str
+    location: str
+    source: Literal["folder", "upload", "demo"]
+    files: int
+    size_mb: float
+    active: bool
+    analysed: bool
+
+
+class PackageSelect(BaseModel):
+    id: str

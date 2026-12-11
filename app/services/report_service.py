@@ -28,7 +28,7 @@ e = html.escape
 
 
 def out_dir() -> Path:
-    return settings.RUNTIME_DIR / "sample_outputs"
+    return settings.package_runtime / "sample_outputs"
 
 
 def _head(o) -> str:
