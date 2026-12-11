@@ -1,0 +1,280 @@
+{
+  "_note": "SYNTHETIC demo package. Every project name, chainage, value and locator here is fictional. Real values are produced only in DATA_MODE=real from the confidential data/ folder and are never committed.",
+  "project": {
+    "package_id": "DEMO-000",
+    "name": "Demo corridor NH-000 (synthetic data)",
+    "short_name": "NH-000 · demo",
+    "mode": "HAM",
+    "stage": "Draft DPR",
+    "design_from": 10.0,
+    "design_to": 62.5,
+    "length_km": 52.5,
+    "revision": "R1",
+    "revisions": [
+      {"id": "R0", "label": "Rev R0", "date": "2026-03-14"},
+      {"id": "R1", "label": "Rev R1", "date": "2026-11-28"}
+    ],
+    "chainage_system": "Design chainage (existing mapped from anchors where available)",
+    "criteria_pack_version": "v0.3",
+    "synthetic": true
+  },
+  "run_facts": {"files": 14, "pages": 486, "sheets": 61, "slides": 32, "extractor_version": "0.1.0-dev", "request_drafter": "local model via Ollama (offline)", "criteria_pack": "v0.3 (engineer review pending)"},
+  "files": [
+    {"name": "Draft_DPR_Main_Report.pdf", "type": "PDF", "size": "88 pp", "text_layer": "Yes", "hash": "1c7a90", "status": "read"},
+    {"name": "Schedule_A.pdf", "type": "PDF", "size": "21 pp", "text_layer": "Yes", "hash": "84be02", "status": "read"},
+    {"name": "Schedule_B.pdf", "type": "PDF", "size": "54 pp", "text_layer": "Yes", "hash": "e3d417", "status": "read"},
+    {"name": "Schedule_C.pdf", "type": "PDF", "size": "19 pp", "text_layer": "Yes", "hash": "5fa6c1", "status": "read"},
+    {"name": "Schedule_D.pdf", "type": "PDF", "size": "10 pp", "text_layer": "Yes", "hash": "07d2e8", "status": "read"},
+    {"name": "Plan_and_Profile.pdf", "type": "PDF", "size": "40 sh", "text_layer": "Yes", "hash": "b9180f", "status": "partial", "note": "Sheet 23 callout clipped at sheet edge"},
+    {"name": "Road_Furniture_Drawings.pdf", "type": "PDF", "size": "36 sh", "text_layer": "Yes", "hash": "2ad95c", "status": "read"},
+    {"name": "Typical_Cross_Sections.pdf", "type": "PDF", "size": "14 sh", "text_layer": "Yes", "hash": "c0e377", "status": "read"},
+    {"name": "Pavement_Design_Report.pdf", "type": "PDF", "size": "96 pp", "text_layer": "Yes", "hash": "6e41ab", "status": "read"},
+    {"name": "Traffic_Survey_Report.pdf", "type": "PDF", "size": "112 pp", "text_layer": "Yes", "hash": "93f0d6", "status": "read"},
+    {"name": "Geotech_Report.pdf", "type": "PDF", "size": "26 pp", "text_layer": "Partial", "hash": "4b7e21", "status": "partial", "note": "p.9–26 image-only"},
+    {"name": "PATSC_Presentation.pptx", "type": "PPTX", "size": "32 slides", "text_layer": "Yes", "hash": "f15c88", "status": "partial", "note": "Slide 17 table is a picture"},
+    {"name": "Cost_Estimate.xlsx", "type": "XLSX", "size": "52 tabs", "text_layer": "Yes", "hash": "a8d3e5", "status": "read"},
+    {"name": "Curve_Reports.xlsx", "type": "XLSX", "size": "9 tabs", "text_layer": "Yes", "hash": "39cb70", "status": "read"}
+  ],
+  "deliverables": [
+    {"id": "DL-01", "name": "Plan & profile drawings", "status": "present", "referenced_by": "Sch B §7.1, p.20"},
+    {"id": "DL-02", "name": "Typical cross sections", "status": "present", "referenced_by": "Sch B §7.2, p.21"},
+    {"id": "DL-03", "name": "Bridge GADs", "status": "missing", "referenced_by": "Referenced by Schedule B §7.3, p.24", "obs_id": "OBS-105"},
+    {"id": "DL-04", "name": "Box culvert type drawings", "status": "uncertain", "referenced_by": "Sch B §7.3.4, p.24 · only TCS sheets 6–7 found"},
+    {"id": "DL-05", "name": "Geotechnical report", "status": "unreadable", "referenced_by": "Sch B §7.6, p.25 · pages 9–26 image-only"},
+    {"id": "DL-06", "name": "Cost estimate & BOQ", "status": "present", "referenced_by": "Sch B §8, p.30"},
+    {"id": "DL-07", "name": "Curve reports (H & V)", "status": "present", "referenced_by": "Main Report §4, p.31"},
+    {"id": "DL-08", "name": "Utility relocation plan", "status": "missing", "referenced_by": "Referenced by Schedule A §3.2, p.11"}
+  ],
+  "observations": [
+    {"id": "OBS-101", "kind": "compare", "severity": "major", "severity_basis": "structure dimension mismatch affecting scope / estimate", "asset": "Minor bridge", "asset_type": "MNB", "chainage": 31.24, "title": "Span arrangement differs", "family": "Cross-source", "sources": ["S", "D", "P", "E"], "summary": "Schedule B ≠ Drawing = PPT = Estimate", "triggers_grouped": 3, "match_basis": "matched on type + exact chainage", "attribute": "Span", "rule_id": "R-01",
+     "rows": [
+       {"source": "S", "value": "3 × 8.0 m", "remark": "Reconstruction", "locator": "Sch B p.22 · row 7", "discrepant": true},
+       {"source": "D", "value": "3 × 10 m", "remark": "", "locator": "Sheet 14"},
+       {"source": "P", "value": "3 × 10.00 m", "remark": "Reconstruction", "locator": "Slide 12 · #6"},
+       {"source": "E", "value": "3 × 10 m", "remark": "Reconstruction", "locator": "Bridge!B11:H11"}],
+     "requirement": "Cross-document consistency of technical schedule (Schedule B vs drawings / estimate).", "requirement_source": "No code clause applies; none cited. Criteria pack R-01.",
+     "request_draft": "Please confirm the governing span arrangement for the minor bridge at Ch 31+240, cite the approved drawing revision, and state whether Schedule B or the drawing and estimate will be revised."},
+    {"id": "OBS-102", "kind": "compare", "severity": "major", "severity_basis": "quantity mismatch affecting estimate", "asset": "Box culverts", "asset_type": "BC", "chainage_text": "Corridor", "title": "Count differs: 64 vs 65 vs 67", "family": "Count", "sources": ["S", "D", "E"], "summary": "Schedule B 64 · Drawings 65 · Estimate 67", "match_basis": "whole-corridor count, same extent", "attribute": "Count", "rule_id": "R-02",
+     "rows": [
+       {"source": "S", "value": "64", "remark": "Annex B-3 list", "locator": "Sch B p.25–27", "discrepant": true},
+       {"source": "D", "value": "65", "remark": "P&P callouts", "locator": "Sheets 1–40", "discrepant": true},
+       {"source": "E", "value": "67", "remark": "Culverts tab", "locator": "Culverts!A4:A70", "discrepant": true}],
+     "match_items": [{"mark": "yes", "text": "Same asset class (box culvert)"}, {"mark": "yes", "text": "Same corridor extent 10+000 → 62+500"}, {"mark": "na", "text": "Count check: no per-structure identity used"}],
+     "requirement": "Asset counts reconcile across documents.", "requirement_source": "Criteria pack R-02 · project-specific",
+     "request_draft": "Please reconcile the number of box culverts (Schedule B: 64, drawings: 65, estimate: 67), provide a single chainage-wise list, and revise the non-conforming documents."},
+    {"id": "OBS-103", "kind": "speed", "severity": "major", "severity_basis": "vertical curve K below the minimum for the Schedule D design speed", "asset": "Vertical curves VC-18, VC-19", "asset_type": "VC", "chainage": 27.4, "title": "2 vertical curves designed for 80 km/h inside a Sch D 100 km/h stretch", "family": "Design speed", "sources": ["S", "C"], "summary": "K below the 100 km/h minimum at both curves", "match_basis": "curve PVI inside Schedule D interval", "attribute": "Design speed", "rule_id": "R-04",
+     "speed": {"curve_type": "vertical", "window": [25.0, 30.0], "required_speed": 100,
+       "sections": [[10.0, 18.5, 80], [18.5, 34.0, 100], [34.0, 41.0, 80], [41.0, 52.0, 100], [52.0, 62.5, 80]],
+       "schedule_ref": {"text": "Sch D p.6 · row 3"},
+       "curves": [
+         {"id": "VC-18", "pvi": 26.84, "crest_sag": "sag", "k_value": 26.0, "k_required": 40.0, "v_tagged": 80, "locator": {"text": "VCR!H31"}},
+         {"id": "VC-19", "pvi": 28.31, "crest_sag": "crest", "k_value": 61.0, "k_required": 70.0, "v_tagged": 80, "locator": {"text": "VCR!H33"}}]},
+     "requirement": "Geometry meets the Schedule D design speed for the stretch; vertical curve K not below the minimum for that speed.", "requirement_source": "Schedule D, Concession Agreement · criteria pack R-04 (K minima synthetic in demo data)",
+     "request_draft": "Please confirm the design speed adopted for vertical curves VC-18 and VC-19 (Ch 26+840 and 28+310). Schedule D requires 100 km/h for this stretch and the stated K values are below the minimum for that speed; either revise the profile or cite the approved relaxation."},
+    {"id": "OBS-104", "kind": "speed", "severity": "minor", "severity_basis": "speed label below Schedule D, but radii already meet the 100 km/h minimum", "asset": "Horizontal curves HC-22, HC-23", "asset_type": "HC", "chainage": 44.3, "title": "2 curves tagged 80 km/h inside a Sch D 100 km/h stretch", "family": "Design speed", "sources": ["S", "C"], "summary": "Labels differ; geometry meets 100 km/h", "match_basis": "curve extent inside Schedule D interval", "attribute": "Design speed", "rule_id": "R-04",
+     "speed": {"curve_type": "horizontal", "window": [43.0, 46.0], "required_speed": 100,
+       "sections": [[10.0, 18.5, 80], [18.5, 34.0, 100], [34.0, 41.0, 80], [41.0, 52.0, 100], [52.0, 62.5, 80]],
+       "schedule_ref": {"text": "Sch D p.6 · row 5"},
+       "curves": [
+         {"id": "HC-22", "start": 44.12, "end": 44.41, "radius_m": 420, "r_min_tagged_m": 230, "r_min_required_m": 360, "v_tagged": 80, "locator": {"text": "HCR!J45"}},
+         {"id": "HC-23", "start": 44.86, "end": 45.10, "radius_m": 400, "r_min_tagged_m": 230, "r_min_required_m": 360, "v_tagged": 80, "locator": {"text": "HCR!J47"}}]},
+     "requirement": "Curve design speed recorded consistently with Schedule D.", "requirement_source": "Schedule D · criteria pack R-04 (radius minima synthetic in demo data)",
+     "request_draft": "Curves HC-22 and HC-23 are tagged 80 km/h although Schedule D requires 100 km/h for Ch 41+000 to 52+000. Their radii meet the 100 km/h minimum; please correct the design-speed entries in the curve report."},
+    {"id": "OBS-105", "kind": "gap", "severity": "major", "severity_basis": "deliverable required for structural review", "asset": "Bridge GADs", "asset_type": "DOC", "chainage_text": "—", "title": "Referenced deliverable missing", "family": "Completeness", "sources": ["S"], "summary": "Referenced by Schedule B §7.3, p.24 · 0 of 18 GADs found", "match_basis": "reference in Schedule B, no matching file or sheet", "rule_id": "R-07",
+     "gap": {"gap_type": "source_missing", "item": "General arrangement drawings, 18 minor bridges", "referenced_by": "Schedule B §7.3, p.24", "searched": "14 file names, all drawing title blocks, all 486 pages", "action": "Request annex with GADs"},
+     "rows": [{"source": "S", "value": "GADs referenced", "remark": "", "locator": "Sch B p.24 · §7.3"}],
+     "requirement": "Completeness of deliverables listed in Schedule B §7.", "requirement_source": "Criteria pack R-07 · project-specific",
+     "request_draft": "Schedule B §7.3 (p.24) refers to general arrangement drawings for the minor bridges, but none are in the package. Please submit the GADs for all 18 minor bridges as an annex."},
+    {"id": "OBS-106", "kind": "compare", "severity": "major", "severity_basis": "structure dimension mismatch affecting scope / estimate", "asset": "Minor bridge", "asset_type": "MNB", "chainage": 48.62, "title": "Deck width differs", "family": "Cross-source", "sources": ["S", "D", "E"], "summary": "Schedule B ≠ Drawing = Estimate", "match_basis": "matched on type + exact chainage", "attribute": "Width", "rule_id": "R-01",
+     "rows": [
+       {"source": "S", "value": "12.0 m", "remark": "Widening", "locator": "Sch B p.22 · row 15", "discrepant": true},
+       {"source": "D", "value": "16.0 m", "remark": "", "locator": "Sheet 31"},
+       {"source": "E", "value": "16.0 m", "remark": "Widening", "locator": "Bridge!B19:H19"}],
+     "requirement": "Cross-document consistency of technical schedule (Schedule B vs drawings / estimate).", "requirement_source": "No code clause applies; none cited. Criteria pack R-01."},
+    {"id": "OBS-107", "kind": "compare", "severity": "minor", "severity_basis": "attribute mismatch between sources", "asset": "Box culvert", "asset_type": "BC", "chainage": 14.215, "title": "Box size differs", "family": "Cross-source", "sources": ["S", "D", "E"], "summary": "Drawing ≠ Schedule B = Estimate", "match_basis": "matched on type + exact chainage", "attribute": "Size", "rule_id": "R-01",
+     "rows": [
+       {"source": "S", "value": "1 × 2.0 × 2.0 m", "remark": "New", "locator": "Sch B p.25 · row 9"},
+       {"source": "D", "value": "1 × 2.5 × 2.0 m", "remark": "", "locator": "Sheet 4", "discrepant": true},
+       {"source": "E", "value": "1 × 2.0 × 2.0 m", "remark": "New", "locator": "Culverts!B12:G12"}],
+     "requirement": "Cross-document consistency of technical schedule (Schedule B vs drawings / estimate).", "requirement_source": "No code clause applies; none cited. Criteria pack R-01."},
+    {"id": "OBS-108", "kind": "gap", "severity": "minor", "severity_basis": "structure in two sources has no estimate line", "asset": "Box culvert", "asset_type": "BC", "chainage": 20.06, "title": "No candidate in estimate", "family": "Cross-source", "sources": ["S", "D", "E"], "summary": "Schedule B = Drawing · no estimate line within ±10 m", "match_basis": "matched on type + exact chainage (Sch B, drawing)", "attribute": "Size", "rule_id": "R-01",
+     "gap": {"gap_type": "candidate_omission", "item": "Estimate line for box culvert at 20+060", "referenced_by": "Schedule B p.26 · row 18; P&P sheet 8", "searched": "Culverts tab, all rows; Abstract sheets", "action": "Ask consultant to add the item or confirm it is dropped"},
+     "rows": [
+       {"source": "S", "value": "1 × 3.0 × 3.0 m", "remark": "New", "locator": "Sch B p.26 · row 18"},
+       {"source": "D", "value": "1 × 3.0 × 3.0 m", "remark": "", "locator": "Sheet 8"},
+       {"source": "E", "value": "— not found", "remark": "", "locator": "Culverts! (searched)", "discrepant": true}],
+     "requirement": "Every structure in Schedule B is costed in the estimate.", "requirement_source": "Criteria pack R-01 · project-specific"},
+    {"id": "OBS-109", "kind": "compare", "severity": "minor", "severity_basis": "internal arithmetic error", "asset": "Estimate · bridge works", "asset_type": "EST", "chainage_text": "—", "title": "Subtotal ≠ sum of items", "family": "Arithmetic", "sources": ["E"], "summary": "Stated ₹ 3.46 Cr · computed ₹ 3.52 Cr", "match_basis": "same sheet, same subtotal block", "attribute": "Amount", "rule_id": "R-03",
+     "rows": [
+       {"source": "E", "value": "₹ 3.46 Cr (stated)", "remark": "Subtotal", "locator": "Bridge!H20", "discrepant": true, "chainage_text": "—"},
+       {"source": "E", "value": "₹ 3.52 Cr (computed)", "remark": "Σ items", "locator": "Bridge!H5:H19", "chainage_text": "—"}],
+     "match_items": [{"mark": "yes", "text": "Same sheet (Bridge)"}, {"mark": "yes", "text": "Subtotal row sums rows 5–19"}, {"mark": "na", "text": "Arithmetic check, no cross-document identity"}],
+     "requirement": "Internal arithmetic consistency of the cost estimate.", "requirement_source": "Criteria pack R-03 · no code clause applies; none cited"},
+    {"id": "OBS-110", "kind": "compare", "severity": "minor", "severity_basis": "attribute mismatch between sources", "asset": "VUP", "asset_type": "VUP", "chainage": 40.3, "title": "Vertical clearance differs", "family": "Cross-source", "sources": ["S", "D", "P"], "summary": "Drawing ≠ Schedule B = PPT", "match_basis": "matched on type + exact chainage", "attribute": "Clearance", "rule_id": "R-06",
+     "rows": [
+       {"source": "S", "value": "5.5 m", "remark": "New", "locator": "Sch B p.23 · row 2"},
+       {"source": "D", "value": "5.0 m", "remark": "", "locator": "Sheet 27", "discrepant": true},
+       {"source": "P", "value": "5.5 m", "remark": "New", "locator": "Slide 15 · #2"}],
+     "requirement": "Vertical clearance at underpasses consistent across documents.", "requirement_source": "Criteria pack R-06"},
+    {"id": "OBS-111", "kind": "gap", "severity": "minor", "severity_basis": "structure listed in one source only", "asset": "Junction", "asset_type": "JN", "chainage": 22.9, "title": "Listed in PATSC deck only", "family": "Completeness", "sources": ["P", "S", "D"], "summary": "No candidate in Schedule B or drawings within ±50 m", "match_basis": "no candidate within ±50 m", "attribute": "Listing", "rule_id": "R-07",
+     "gap": {"gap_type": "candidate_omission", "item": "Minor junction (T) at ≈ 22+900", "referenced_by": "PATSC deck slide 19 · #4", "searched": "Sch A junction list, Sch B Annex B-5, P&P sheets 12–14", "action": "Ask consultant to confirm the junction and add it to Schedule A/B, or remove it from the deck"},
+     "rows": [
+       {"source": "P", "value": "Minor junction (T)", "remark": "Proposed", "locator": "Slide 19 · #4"},
+       {"source": "S", "value": "— not found", "remark": "", "locator": "Sch B Annex B-5 (searched)", "discrepant": true},
+       {"source": "D", "value": "— not found", "remark": "", "locator": "Sheets 12–14 (searched)", "discrepant": true}],
+     "match_items": [{"mark": "yes", "text": "Junction class"}, {"mark": "no", "text": "No candidate in other sources within ±50 m"}],
+     "requirement": "Structures and junctions listed consistently across Schedule A/B and drawings.", "requirement_source": "Criteria pack R-07"},
+    {"id": "OBS-112", "kind": "compare", "severity": "minor", "severity_basis": "attribute missing in Schedule B", "asset": "Box culvert", "asset_type": "BC", "chainage": 55.12, "title": "Skew angle missing in Schedule B", "family": "Completeness", "sources": ["S", "D"], "summary": "Drawing gives 15°", "match_basis": "matched on type + exact chainage", "attribute": "Skew", "rule_id": "R-01",
+     "rows": [
+       {"source": "S", "value": "— blank", "remark": "New", "locator": "Sch B p.27 · row 51", "discrepant": true},
+       {"source": "D", "value": "15°", "remark": "", "locator": "Sheet 37"}],
+     "requirement": "Schedule B states every attribute needed to build the structure.", "requirement_source": "Criteria pack R-01"},
+    {"id": "OBS-113", "kind": "compare", "severity": "minor", "severity_basis": "length mismatch affecting quantities", "asset": "Retaining wall", "asset_type": "RW", "chainage": 43.1, "title": "Length differs", "family": "Cross-source", "sources": ["S", "D"], "summary": "Schedule B 280 m · Drawing 300 m", "match_basis": "matched on type + start chainage", "attribute": "Length", "rule_id": "R-01",
+     "rows": [
+       {"source": "S", "value": "280 m", "remark": "RE wall", "locator": "Sch B p.23 · row 6", "discrepant": true},
+       {"source": "D", "value": "300 m (to 43+400)", "remark": "", "locator": "Sheets 29–30"}],
+     "requirement": "Cross-document consistency of technical schedule (Schedule B vs drawings).", "requirement_source": "No code clause applies; none cited. Criteria pack R-01."},
+    {"id": "OBS-114", "kind": "compare", "severity": "minor", "severity_basis": "proposal type mismatch affecting scope", "asset": "Minor bridge", "asset_type": "MNB", "chainage": 12.54, "title": "Proposal type differs", "family": "Cross-source", "sources": ["S", "P", "E"], "summary": "Schedule B ≠ PPT = Estimate", "match_basis": "matched on type + exact chainage", "attribute": "Proposal", "rule_id": "R-01",
+     "rows": [
+       {"source": "S", "value": "Reconstruction", "remark": "", "locator": "Sch B p.22 · row 2", "discrepant": true},
+       {"source": "P", "value": "Widening", "remark": "", "locator": "Slide 11 · #2"},
+       {"source": "E", "value": "Widening", "remark": "", "locator": "Bridge!B6:H6"}],
+     "requirement": "Cross-document consistency of technical schedule.", "requirement_source": "No code clause applies; none cited. Criteria pack R-01."},
+    {"id": "OBS-115", "kind": "compare", "severity": "advisory", "severity_basis": "count mismatch, low cost impact", "asset": "Truck lay-byes", "asset_type": "TLB", "chainage_text": "Corridor", "title": "Count 2 vs 3", "family": "Count", "sources": ["S", "P"], "summary": "Schedule B 2 · PPT 3", "match_basis": "whole-corridor count", "attribute": "Count", "rule_id": "R-02",
+     "rows": [
+       {"source": "S", "value": "2", "remark": "", "locator": "Sch B p.28 · row 2"},
+       {"source": "P", "value": "3", "remark": "", "locator": "Slide 22", "discrepant": true}],
+     "requirement": "Asset counts reconcile across documents.", "requirement_source": "Criteria pack R-02"},
+    {"id": "OBS-116", "kind": "compare", "severity": "advisory", "severity_basis": "locations not listed", "asset": "Bus shelters", "asset_type": "BS", "chainage_text": "Corridor", "title": "Locations not listed in Schedule B", "family": "Completeness", "sources": ["S", "D"], "summary": "Drawings show 6 locations", "match_basis": "class-level comparison", "attribute": "Locations", "rule_id": "R-07",
+     "rows": [
+       {"source": "S", "value": "— not listed", "remark": "", "locator": "Annex B-6 (searched)", "discrepant": true},
+       {"source": "D", "value": "6 locations", "remark": "", "locator": "Sheets 3, 9, 15, 22…"}],
+     "requirement": "Schedule B lists locations of road furniture shown on drawings.", "requirement_source": "Criteria pack R-07"},
+    {"id": "OBS-117", "kind": "compare", "severity": "advisory", "severity_basis": "imprecise chainage in deck", "asset": "Toll plaza", "asset_type": "TP", "chainage": 25.05, "title": "Chainage approximate in deck", "family": "Cross-source", "sources": ["S", "P"], "summary": "25+050 vs “≈ 25 km”", "match_basis": "single toll plaza in project", "attribute": "Chainage", "rule_id": "R-01",
+     "rows": [
+       {"source": "S", "value": "25+050", "remark": "", "locator": "Sch B p.23 · row 9", "chainage_text": "25+050"},
+       {"source": "P", "value": "≈ 25 km", "remark": "", "locator": "Slide 8", "discrepant": true, "chainage_text": "≈ 25"}],
+     "requirement": "Chainages stated precisely in all documents.", "requirement_source": "Criteria pack R-01"},
+    {"id": "OBS-118", "kind": "compare", "severity": "advisory", "severity_basis": "rounded quantity in deck", "asset": "Service roads", "asset_type": "SR", "chainage_text": "Corridor", "title": "Lengths rounded in PATSC deck", "family": "Cross-source", "sources": ["S", "P"], "summary": "5.84 km vs 6 km", "match_basis": "class-level total", "attribute": "Length", "rule_id": "R-01",
+     "rows": [
+       {"source": "S", "value": "5.84 km", "remark": "", "locator": "Sch B p.23 · row 14"},
+       {"source": "P", "value": "6 km", "remark": "", "locator": "Slide 9", "discrepant": true}],
+     "requirement": "Quantities stated consistently.", "requirement_source": "Criteria pack R-01"},
+    {"id": "OBS-119", "kind": "gap", "severity": "advisory", "severity_basis": "chainage system incomplete", "asset": "Chainage equation", "asset_type": "DOC", "chainage_text": "50–62.5 km", "title": "Design ↔ existing equation not stated beyond 50+000", "family": "Completeness", "sources": ["S"], "summary": "Equation table stops at 50+000", "match_basis": "reference table incomplete", "rule_id": "R-08",
+     "gap": {"gap_type": "source_missing", "item": "Chainage equation for design 50+000 → 62+500", "referenced_by": "Schedule A Appendix A-IV, p.18", "searched": "Schedule A, Main Report Vol I, P&P sheets 33–40", "action": "Request extended equation table"},
+     "rows": [{"source": "S", "value": "table ends 50+000", "remark": "", "locator": "Sch A p.18"}],
+     "requirement": "Declared chainage system for the full length.", "requirement_source": "Criteria pack R-08 · project-specific"},
+    {"id": "OBS-120", "kind": "gap", "severity": "advisory", "severity_basis": "design basis edition not stated", "asset": "Curve reports", "asset_type": "DOC", "chainage_text": "—", "title": "Design standard edition not cited", "family": "Completeness", "sources": ["C"], "summary": "No IRC edition named", "match_basis": "no edition string found", "rule_id": "R-05",
+     "gap": {"gap_type": "source_missing", "item": "Edition of the design standard used for curve design", "referenced_by": "Curve_Reports.xlsx, sheet headers", "searched": "All 9 sheets, Main Report §4", "action": "Ask consultant to state the edition"},
+     "rows": [{"source": "C", "value": "no edition stated", "remark": "", "locator": "HCR!A1:J3"}],
+     "requirement": "Design basis must cite the standard and edition.", "requirement_source": "Criteria pack R-05"},
+    {"id": "OBS-123", "kind": "gap", "severity": "advisory", "severity_basis": "values could not be read, so not assessed", "asset": "Geotech · bearing capacities", "asset_type": "DOC", "chainage_text": "—", "title": "Bearing capacities not assessed", "family": "Completeness", "sources": ["M"], "summary": "Pages image-only; OCR below threshold", "match_basis": "extraction failed, no comparison made", "rule_id": "R-07",
+     "gap": {"gap_type": "not_assessed", "item": "Safe bearing capacity for 18 bridge foundations", "referenced_by": "Geotech_Report.pdf p.9–26", "searched": "Text layer (absent), OCR (confidence below threshold)", "action": "Officer to check page images, or request a text-searchable copy"},
+     "rows": [{"source": "M", "value": "image-only pages", "remark": "", "locator": "Geotech p.9–26"}],
+     "requirement": "Every value used by a check must be machine-readable or checked by hand.", "requirement_source": "Criteria pack R-07"},
+    {"id": "OBS-121", "kind": "compare", "severity": "minor", "severity_basis": "attribute mismatch between sources", "asset": "Pipe culvert", "asset_type": "PC", "chainage": 50.74, "title": "Diameter differs", "family": "Cross-source", "sources": ["S", "D"], "summary": "Schedule B 1.2 m ≠ Drawing 1.0 m", "match_basis": "officer-confirmed match M-01 (chainages 5 m apart)", "attribute": "Diameter", "rule_id": "R-01", "origin": "officer_confirmed_match", "related_match": "M-01", "show_when": {"match": "M-01", "decision": "same"},
+     "rows": [
+       {"source": "S", "value": "1 × 1.2 m", "remark": "New", "locator": "Sch B p.27 · row 40", "chainage_text": "50+740"},
+       {"source": "D", "value": "1 × 1.0 m", "remark": "", "locator": "Sheet 35", "discrepant": true, "chainage_text": "50+745"}],
+     "match_items": [{"mark": "yes", "text": "Same structure class (PC)"}, {"mark": "partial", "text": "Chainage 5 m apart, confirmed same by officer"}, {"mark": "no", "text": "Diameter NOT used for identity"}],
+     "requirement": "Cross-document consistency of technical schedule (Schedule B vs drawings).", "requirement_source": "No code clause applies; none cited. Criteria pack R-01."},
+    {"id": "OBS-122", "kind": "gap", "severity": "minor", "severity_basis": "structure in Schedule B has no drawing callout", "asset": "Pipe culvert", "asset_type": "PC", "chainage": 50.74, "title": "No drawing callout for Schedule B structure", "family": "Cross-source", "sources": ["S", "D"], "summary": "Officer ruled the 50+745 callout is a different structure", "match_basis": "officer decision on M-01: different assets", "rule_id": "R-01", "origin": "officer_confirmed_match", "related_match": "M-01", "show_when": {"match": "M-01", "decision": "different"},
+     "gap": {"gap_type": "candidate_omission", "item": "Drawing callout for pipe culvert at 50+740", "referenced_by": "Schedule B p.27 · row 40", "searched": "P&P sheets 34–36", "action": "Ask consultant to show the structure on the drawings or remove it from Schedule B"},
+     "rows": [{"source": "S", "value": "1 × 1.2 m", "remark": "New", "locator": "Sch B p.27 · row 40"}],
+     "requirement": "Every Schedule B structure appears on the plan & profile drawings.", "requirement_source": "Criteria pack R-01"}
+  ],
+  "housekeeping": [
+    {"id": "HK-01", "text": "P&P sheet numbering skips 18 → 20", "locator": "Plan_and_Profile · Sheet 19"},
+    {"id": "HK-02", "text": "Schedule B table header repeated mid-page", "locator": "Sch B p.26"},
+    {"id": "HK-03", "text": "Title slide shows a different project's name", "locator": "Slide 1"},
+    {"id": "HK-04", "text": "Estimate sheet “Summary Str.” shows a #REF! error", "locator": "Summary Str.!F14"},
+    {"id": "HK-05", "text": "Sub-estimate numbering skips No. 7", "locator": "RECAP!B21"}
+  ],
+  "corridor": {
+    "extent": [10.0, 62.5],
+    "lanes": ["S", "D", "P", "E"],
+    "asset_types": {"MNB": "Minor bridge", "BC": "Box culvert", "PC": "Pipe culvert", "VUP": "Vehicular underpass", "RW": "Retaining wall", "JN": "Junction", "TP": "Toll plaza"},
+    "assets": [
+      ["A01", 10.9, "MNB", "aaaa"], ["A02", 12.54, "MNB", "cmaa", "OBS-114"], ["A03", 13.3, "BC", "aama"], ["A04", 14.215, "BC", "acma", "OBS-107"],
+      ["A05", 16.0, "BC", "aama"], ["A06", 18.6, "PC", "aama"], ["A07", 20.06, "BC", "aamm", "OBS-108"], ["A08", 22.9, "JN", "mmam", "OBS-111"],
+      ["A09", 25.05, "TP", "aaua", "OBS-117"], ["A10", 27.9, "BC", "aama"], ["A11", 31.24, "MNB", "caaa", "OBS-101"], ["A12", 33.7, "BC", "aama"],
+      ["A13", 36.2, "PC", "aama"], ["A14", 38.4, "BC", "aama"], ["A15", 40.3, "VUP", "acaa", "OBS-110"], ["A16", 43.1, "RW", "camm", "OBS-113"],
+      ["A17", 46.0, "BC", "uuma"], ["A18", 48.62, "MNB", "cama", "OBS-106"], ["A19", 50.74, "PC", "uumm"], ["A20", 52.8, "BC", "aama"],
+      ["A21", 55.12, "BC", "cama", "OBS-112"], ["A22", 57.3, "BC", "aama"], ["A23", 59.9, "MNB", "aaua"], ["A24", 61.6, "BC", "aama"]
+    ],
+    "speed_sections": [[10.0, 18.5, 80], [18.5, 34.0, 100], [34.0, 41.0, 80], [41.0, 52.0, 100], [52.0, 62.5, 80]],
+    "curves": [
+      ["HC-03", 11.4, "horizontal", 80], ["HC-07", 15.9, "horizontal", 80], ["VC-18", 26.84, "vertical", 80, "OBS-103"], ["VC-19", 28.31, "vertical", 80, "OBS-103"],
+      ["HC-15", 36.8, "horizontal", 80], ["HC-17", 39.2, "horizontal", 80], ["HC-22", 44.26, "horizontal", 80, "OBS-104"], ["HC-23", 44.98, "horizontal", 80, "OBS-104"],
+      ["VC-31", 54.1, "vertical", 80], ["HC-29", 58.7, "horizontal", 80], ["HC-31", 61.2, "horizontal", 80]
+    ],
+    "anchors": [
+      {"design": 10.0, "existing": 11.21, "source": "Sch A App. A-IV row 1"},
+      {"design": 24.0, "existing": 25.06, "source": "Sch A App. A-IV row 6"},
+      {"design": 36.5, "existing": 37.92, "source": "Sch A App. A-IV row 11"},
+      {"design": 50.0, "existing": 51.34, "source": "Sch A App. A-IV row 15"}
+    ]
+  },
+  "matches": [
+    {"id": "M-01", "asset_class": "Pipe culvert", "reason": "chainage differs by 5 m; single candidate within ±10 m",
+     "a": {"source": "S", "chainage_text": "50+740", "attrs": "1 × 1.2 m · New", "locator": {"text": "Sch B p.27 · row 40"}},
+     "b": {"source": "D", "chainage_text": "50+745", "attrs": "1 × 1.0 m", "locator": {"text": "Sheet 35"}}},
+    {"id": "M-02", "asset_class": "Box culvert", "reason": "two drawing candidates within ±10 m (46+002, 46+018)",
+     "a": {"source": "S", "chainage_text": "46+010", "attrs": "1 × 2.0 × 2.0 m", "locator": {"text": "Sch B p.26 · row 33"}},
+     "b": {"source": "D", "chainage_text": "46+002", "attrs": "1 × 2.0 × 2.0 m", "locator": {"text": "Sheet 32"}}},
+    {"id": "M-03", "asset_class": "Minor bridge", "reason": "PATSC deck gives km only (≈ 60); one Schedule B bridge in 59.5–60.5",
+     "a": {"source": "P", "chainage_text": "≈ 60 km", "attrs": "MNB · Widening", "locator": {"text": "Slide 13 · #18"}},
+     "b": {"source": "S", "chainage_text": "59+900", "attrs": "MNB 1 × 12 m · Widening", "locator": {"text": "Sch B p.22 · row 18"}}},
+    {"id": "M-04", "asset_class": "Box culvert", "reason": "estimate row lacks chainage; matched by size and order",
+     "a": {"source": "S", "chainage_text": "55+120", "attrs": "1 × 2.0 × 1.5 m", "locator": {"text": "Sch B p.27 · row 51"}},
+     "b": {"source": "E", "chainage_text": "(row 61)", "attrs": "1 × 2.0 × 1.5 m", "locator": {"text": "Culverts!B61"}}},
+    {"id": "M-05", "asset_class": "Toll plaza", "reason": "deck chainage rounded to km",
+     "a": {"source": "P", "chainage_text": "≈ 25 km", "attrs": "Toll plaza", "locator": {"text": "Slide 8"}},
+     "b": {"source": "S", "chainage_text": "25+050", "attrs": "Toll plaza · 8 lanes", "locator": {"text": "Sch B p.23 · row 9"}}}
+  ],
+  "coverage": {
+    "rows": [
+      {"asset_class": "Minor bridges", "eligible": 18, "agree": 11, "conflict": 4, "uncertain": 1, "not_assessed": 2},
+      {"asset_class": "Box culverts", "eligible": 65, "agree": 41, "conflict": 3, "uncertain": 4, "not_assessed": 17},
+      {"asset_class": "Curves", "eligible": 120, "agree": 116, "conflict": 4, "uncertain": 0, "not_assessed": 0},
+      {"asset_class": "VUP / PUP", "eligible": 9, "agree": 7, "conflict": 1, "uncertain": 0, "not_assessed": 1},
+      {"asset_class": "Pipe culverts", "eligible": 28, "agree": 17, "conflict": 0, "uncertain": 2, "not_assessed": 9},
+      {"asset_class": "Junctions", "eligible": 11, "agree": 8, "conflict": 1, "uncertain": 0, "not_assessed": 2},
+      {"asset_class": "Retaining walls", "eligible": 6, "agree": 3, "conflict": 1, "uncertain": 0, "not_assessed": 2}
+    ],
+    "failures": [
+      {"file": "Geotech_Report.pdf", "reason": "Image-only pages; OCR confidence below threshold", "locator": "p.9–26"},
+      {"file": "Plan_and_Profile.pdf", "reason": "Callout clipped at sheet edge (box culvert near 46+3xx)", "locator": "Sheet 23"},
+      {"file": "PATSC_Presentation.pptx", "reason": "Structure table embedded as a picture", "locator": "Slide 17"}
+    ],
+    "evaluation": null,
+    "held_out_frozen_on": null
+  },
+  "revision_diff": {
+    "from": "R0", "to": "R1",
+    "items": [
+      {"id": "OBS-R0-008", "kind": "persists", "asset": "Minor bridge @ 17+260", "attribute": "Span", "before": "SCH 2 × 8.0 m · DWG 2 × 10 m · EST 2 × 8 m", "before_locator": "R0 Sch B p.22 · row 4 · Bridge!K9", "after": "SCH 2 × 10.0 m ✓ · DWG 2 × 10 m · EST 2 × 8 m ✗", "after_locator": "R1 Sch B p.22 · row 4 · Bridge!K9", "earlier_decision": "Accepted 14 Mar · reviewer (demo)", "note": "Schedule B corrected, but estimate Bridge!K9 still uses the old span (2 × 8 m quantities)."},
+      {"id": "OBS-R0-004", "kind": "resolved", "asset": "Box culvert @ 38+400", "attribute": "Box size", "before": "SCH 1 × 2.0 × 2.0 m ≠ DWG 1 × 2.5 × 2.0 m", "before_locator": "R0 Sch B p.26 · row 29", "after": "SCH 1 × 2.5 × 2.0 m = DWG", "after_locator": "R1 Sch B p.26 · row 29", "earlier_decision": "Accepted 14 Mar · reviewer (demo)"},
+      {"id": "OBS-101", "kind": "new", "asset": "Minor bridge @ 31+240", "attribute": "Span", "before": "All sources 3 × 10 m", "before_locator": "R0 Sch B p.22 · row 7", "after": "SCH 3 × 8.0 m ≠ DWG/PPT/EST 3 × 10 m", "after_locator": "R1 Sch B p.22 · row 7", "earlier_decision": "—", "note": "Introduced in R1: Schedule B changed while correcting other rows."},
+      {"id": "OBS-R0-011", "kind": "reopened", "asset": "VUP @ 40+300", "attribute": "Vertical clearance", "before": "All sources 5.5 m (closed)", "before_locator": "R0 Sheet 27", "after": "DWG 5.0 m ≠ SCH/PPT 5.5 m", "after_locator": "R1 Sheet 27", "earlier_decision": "Closed 14 Mar · reviewer (demo)", "note": "Drawing revised after closure; reopened for officer attention."},
+      {"id": "OBS-R0-002", "kind": "persists", "asset": "Box culverts (corridor)", "attribute": "Count", "before": "63 · 65 · 67", "before_locator": "R0 Sch B p.25–27", "after": "64 · 65 · 67", "after_locator": "R1 Sch B p.25–27", "earlier_decision": "Accepted 14 Mar · reviewer (demo)"},
+      {"id": "OBS-R0-006", "kind": "resolved", "asset": "Estimate · Culverts!H52", "attribute": "Subtotal", "before": "₹ 2.18 Cr stated vs ₹ 2.23 Cr computed", "before_locator": "R0 Culverts!H52", "after": "₹ 2.23 Cr = computed", "after_locator": "R1 Culverts!H52", "earlier_decision": "Accepted 14 Mar · reviewer (demo)"},
+      {"id": "OBS-R0-009", "kind": "resolved", "asset": "Pipe culvert @ 18+600", "attribute": "Diameter", "before": "SCH 1.0 m ≠ DWG 1.2 m", "before_locator": "R0 Sch B p.27 · row 8", "after": "SCH 1.2 m = DWG 1.2 m", "after_locator": "R1 Sch B p.27 · row 8", "earlier_decision": "Accepted 14 Mar · reviewer (demo)"},
+      {"id": "OBS-R0-015", "kind": "cannot", "asset": "Geotech · borehole BH-07", "attribute": "Safe bearing capacity", "before": "150 kN/m²", "before_locator": "R0 Geotech p.12", "after": "Page now image-only; value not readable", "after_locator": "R1 Geotech p.12", "earlier_decision": "Needs evidence 14 Mar", "note": "Cannot recheck automatically. Officer to verify from the page image."}
+    ]
+  },
+  "criteria": {
+    "version": "v0.3",
+    "review_status": "engineer-reviewed: pending",
+    "rules": [
+      {"id": "R-01", "text": "Schedule B, drawings, PATSC deck and estimate agree on structure attributes", "clause": "Concession Agreement Schedule B (project-specific)", "edition": "—", "effective": "Project", "wording": "shall", "version": "0.3"},
+      {"id": "R-02", "text": "Asset counts reconcile across documents", "clause": "Schedule B annex lists (project-specific)", "edition": "—", "effective": "Project", "wording": "shall", "version": "0.3"},
+      {"id": "R-03", "text": "Estimate subtotals equal the sum of their items", "clause": "Internal consistency, no code clause", "edition": "—", "effective": "—", "wording": "shall", "version": "0.2"},
+      {"id": "R-04", "text": "Geometry meets the Schedule D design speed", "clause": "Schedule D (project-specific); geometric minima per IRC SP:84", "edition": "2019", "effective": "Project", "wording": "shall", "version": "0.3"},
+      {"id": "R-05", "text": "Design basis cites standard and edition", "clause": "IRC SP:84 (design basis)", "edition": "2019", "effective": "2019-09", "wording": "should", "version": "0.1"},
+      {"id": "R-06", "text": "Vertical clearance at underpasses consistent", "clause": "Schedule B; IRC SP:84 (clearances)", "edition": "2019", "effective": "Project", "wording": "shall", "version": "0.2"},
+      {"id": "R-07", "text": "Deliverables listed in Schedule B §7 are submitted and readable", "clause": "Schedule B §7 (project-specific)", "edition": "—", "effective": "Project", "wording": "shall", "version": "0.3"},
+      {"id": "R-08", "text": "Chainage equation declared for full length", "clause": "Schedule A Appendix A-IV (project-specific)", "edition": "—", "effective": "Project", "wording": "should", "version": "0.1"}
+    ]
+  }
+}
