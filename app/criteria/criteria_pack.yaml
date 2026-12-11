@@ -1,0 +1,48 @@
+# DPR review criteria pack. Rule wording, thresholds and requirement sources only: no package values.
+# A code clause is cited only after it has been verified against the governing edition; until then
+# the requirement is stated as cross-document consistency or as the package's own declared criteria.
+version: v0.4
+review_status: "Prepared by the team; engineer review pending"
+rules:
+  - id: R-01
+    text: "A structure listed in Schedule B is described the same way (span arrangement, crossing type, proposal) in the drawings, the PATSC deck and the cost estimate."
+    clause: "Cross-document consistency; no code clause cited"
+    edition: "—"
+    effective: "—"
+    wording: shall
+    version: "0.4"
+  - id: R-02
+    text: "Structure counts per class agree between the Schedule B summary, its own detailed lists, the PATSC deck and the drawings."
+    clause: "Cross-document consistency; no code clause cited"
+    edition: "—"
+    effective: "—"
+    wording: shall
+    version: "0.4"
+  - id: R-03
+    text: "Design speed assumed for each curve matches the design speed Schedule D declares for that chainage; radius and K meet the package's own criteria at the declared speed."
+    clause: "Schedule D design speed; curve report criteria tables (package's own)"
+    edition: "—"
+    effective: "—"
+    wording: shall
+    version: "0.4"
+  - id: R-04
+    text: "Every document the schedules say is attached or enclosed is present in the submitted package."
+    clause: "Completeness of the submission; no code clause cited"
+    edition: "—"
+    effective: "—"
+    wording: shall
+    version: "0.4"
+  - id: R-05
+    text: "Stated totals equal the sum of their rows; summary counts equal the rows of their own lists."
+    clause: "Arithmetic integrity; no code clause cited"
+    edition: "—"
+    effective: "—"
+    wording: shall
+    version: "0.4"
+  - id: R-06
+    text: "Documents carry no text from other projects, no broken formulas and no numbering gaps."
+    clause: "Presentation hygiene; no code clause cited"
+    edition: "—"
+    effective: "—"
+    wording: should
+    version: "0.4"
