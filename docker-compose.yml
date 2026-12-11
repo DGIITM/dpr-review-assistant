@@ -1,0 +1,30 @@
+# docker compose up --build   → http://localhost:8000
+# Put DPR packages under ./data/<package>/ (or upload a zip from the desk). Everything stays on this machine.
+services:
+  app:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    volumes:
+      - ./data:/app/data
+      - ./runtime:/app/runtime
+    environment:
+      DATA_DIR: /app/data/${PACKAGE:-package}
+      OLLAMA_URL: http://ollama:11434
+      # Production database: uncomment the db service and this line, and add psycopg[binary] to requirements.txt
+      # (SQLite in ./runtime otherwise).
+      # DATABASE_URL: postgresql+psycopg://dpr:dpr@db/dpr
+    depends_on: [ollama]
+
+  ollama:  # local LLM for request wording only; pull the model once: docker compose exec ollama ollama pull qwen3:8b
+    image: ollama/ollama:latest
+    volumes: ["ollama:/root/.ollama"]
+    # GPU: add `gpus: all` (Docker with the NVIDIA toolkit)
+
+  # db:
+  #   image: postgres:17
+  #   environment: {POSTGRES_USER: dpr, POSTGRES_PASSWORD: dpr, POSTGRES_DB: dpr}
+  #   volumes: ["pg:/var/lib/postgresql/data"]
+
+volumes:
+  ollama: {}
+  # pg: {}

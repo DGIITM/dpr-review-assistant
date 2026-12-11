@@ -1,0 +1,15 @@
+data/
+runtime/
+.venv/
+venv/
+**/__pycache__/
+*.db
+*.zip
+*.rar
+.env
+.git/
+research/00_data_inventory.md
+DPR Review Assistant prototype*/
+NH*/
+Hackathon Notice extended.pdf
+scratchpad*
