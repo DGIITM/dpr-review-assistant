@@ -298,7 +298,9 @@ def _score(m: Mutation, new: dict[str, tuple], doc: dict) -> None:
     elif m.type in ("E_SHIFT", "NEAR_DUP"):
         pair = next((mp for mp in doc["matches"] if mp["b"]["source"] == "E" and abs((parse_chainage(mp["b"]["chainage_text"]) or 0) - m.new_ch) < 0.0011), None)
         orphan = next((o for o in visible if o.get("chainage") is not None and abs(o["chainage"] - m.new_ch) < 0.0011 and o["title"].startswith("Not listed")), None)
-        merged = next((o for o in at if o["kind"] == "compare"), None)  # the defect must not be reported as a change to the original
+        # the defect must not be reported as an attribute change of the original (R-01); other rules anchored at the
+        # same asset (e.g. an R-07 clearance group) exist in the control too and say nothing about the match
+        merged = next((o for o in at if o["kind"] == "compare" and o.get("rule_id") == "R-01"), None)
         m.detected = (pair is not None or (m.type == "NEAR_DUP" and orphan is not None)) and merged is None
         if m.type == "E_SHIFT" and orphan is not None and pair is None:
             m.outcome = f"{orphan['id']}: reported as an extra structure instead of an uncertain match"

@@ -34,7 +34,8 @@ def machine_summary() -> str:
 def _facts() -> RunFacts:
     f = pkg.run_facts_raw()
     return RunFacts(files=f["files"], pages=f["pages"], sheets=f["sheets"], slides=f["slides"], machine=machine_summary(),
-                    extractor_version=f["extractor_version"], request_drafter=f["request_drafter"], criteria_pack=f["criteria_pack"])
+                    extractor_version=f["extractor_version"], request_drafter=f["request_drafter"], criteria_pack=f["criteria_pack"],
+                    **({"ocr": f["ocr"]} if f.get("ocr") else {}))
 
 
 def run_id(seq: int) -> str:
