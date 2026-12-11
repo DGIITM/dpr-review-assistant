@@ -106,6 +106,7 @@ class CorridorAsset(BaseModel):
     asset_type: str
     claims: dict[str, Claim]  # keyed by lane source code
     obs_id: str | None = None
+    position: tuple[float, float] | None = None  # (latitude, longitude) from the alignment KMZ, if the package has one
 
 
 class CorridorCurve(BaseModel):
@@ -132,6 +133,22 @@ class Corridor(BaseModel):
     speed_sections: list[tuple[float, float, int]]
     curves: list[CorridorCurve]
     anchors: list[ChainageAnchor]  # empty => existing-chainage view disabled
+    alignment: "AlignmentSummary | None" = None  # chainage markers read from the alignment KMZ
+
+
+class AlignmentSummary(BaseModel):
+    file: str
+    markers: int
+    interval_m: float
+    start: float
+    end: float
+    length_m: float  # along the markers (straight segments)
+    design_length_m: float
+    agrees: bool  # extent within 20 m of the design extent, no gaps, length within 1 %
+    note: str
+
+
+Corridor.model_rebuild()
 
 
 # ---- matches ---------------------------------------------------------------

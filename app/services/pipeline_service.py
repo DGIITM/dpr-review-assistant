@@ -15,7 +15,7 @@ import yaml
 from app.core.config import settings
 from app.services import ingest_service, match_service, request_service
 from app.services.checks import r01_attributes as r01, r02_counts as r02, r03_speed as r03, r04_completeness as r04, r06_hygiene as r06
-from app.services.extract import cost_estimate, curve_report, patsc_ppt, pp_drawings, sched_a, sched_b, sched_d, textlayer
+from app.services.extract import cost_estimate, curve_report, kmz_alignment, patsc_ppt, pp_drawings, sched_a, sched_b, sched_d, textlayer
 from app.services.extract.base import Fact, Failure, Loc
 from app.services.extract.normalise import CLASS_LABEL, fmt_ch, span_text
 
@@ -57,6 +57,40 @@ class EvidenceIndex:
 
 
 # ---------------------------------------------------------------- helpers
+def _alignment(files, project: dict, failures: list[Failure]):
+    """Alignment KMZ chainage markers: extent, continuity and length against the design extent (housekeeping),
+    plus positions for the corridor assets. Returns ((Alignment, summary) | None, housekeeping items)."""
+    fi = next((f for f in files if f.type in ("KMZ", "KML")), None)
+    if not fi:
+        return None, []
+    try:
+        al = kmz_alignment.extract(fi.path) if fi.type == "KMZ" else None
+    except Exception as exc:  # noqa: BLE001
+        failures.append(Failure(fi.rel, f"Alignment file could not be read: {type(exc).__name__}", fi.name))
+        return None, []
+    if not al:
+        return None, []
+    fi.status, fi.note = "read", ""
+    d0, d1 = project["design_from"], project["design_to"]
+    design_len = round((d1 - d0) * 1000, 1)
+    hk = []
+    where = f"{fi.name} · chainage markers"
+    if abs(al.start - d0) * 1000 > 20 or abs(al.end - d1) * 1000 > 20:
+        hk.append((f"The alignment KMZ's chainage markers run {fmt_ch(al.start)} to {fmt_ch(al.end)}; Schedule B's design extent is {fmt_ch(d0)} to {fmt_ch(d1)}.", where))
+    for a, b in al.gaps:
+        hk.append((f"The alignment KMZ has no chainage marker between {fmt_ch(a)} and {fmt_ch(b)} (markers are every {al.interval_m:g} m elsewhere).", where))
+    covered = (al.end - al.start) * 1000
+    if covered and abs(al.length_m - covered) / covered > 0.01:
+        hk.append((f"Along its chainage markers the alignment KMZ measures {al.length_m / 1000:.3f} km for a chainage difference of {covered / 1000:.3f} km "
+                   f"({(al.length_m - covered) / covered:+.1%}).", where))
+    agrees = not hk
+    note = (f"{len(al.markers)} markers every {al.interval_m:g} m, {fmt_ch(al.start)} to {fmt_ch(al.end)}; "
+            + ("agrees with Schedule B's design extent and chainage length" if agrees else "see housekeeping"))
+    summary = {"file": fi.name, "markers": len(al.markers), "interval_m": al.interval_m, "start": al.start, "end": al.end,
+               "length_m": al.length_m, "design_length_m": design_len, "agrees": agrees, "note": note}
+    return (al, summary), hk
+
+
 def _ocr_fact(root: Path) -> str:
     if not textlayer.ocr_available():
         return "off (Tesseract not found): image-only pages are reported, not read"
@@ -382,6 +416,7 @@ def run(progress: Progress | None = None, stage: Callable[[int, str], None] | No
             progress(f.name, "read" if f.status == "read" else "partial", 100)
 
     project = _project(files, pick["S"])
+    alignment, align_hk = _alignment(files, project, failures)
     ids = IdMap(out_dir / "id_map.json")
     ev = EvidenceIndex()
     stage(3, "")
@@ -456,7 +491,8 @@ def run(progress: Progress | None = None, stage: Callable[[int, str], None] | No
             else:
                 claims[s] = {"state": "missing", "value": "—", "locator": "searched, not found" if s in missing or s == "S" else "—"}
         corridor_assets.append({"id": f"{a.cls}-{fmt_ch(a.ch)}", "chainage": a.ch, "asset_type": a.cls, "claims": claims,
-                                "obs_id": base["id"] if base else None})
+                                "obs_id": base["id"] if base else None,
+                                "position": alignment[0].position(a.ch) if alignment and a.system == "design" else None})
     s_classes = {f.cls for f in facts if f.source == "S"}
     for o in orphans:
         if o.cls not in s_classes:  # Schedule B's table for this class was not read: nothing can be said
@@ -539,6 +575,8 @@ def run(progress: Progress | None = None, stage: Callable[[int, str], None] | No
             if abs((x.b - x.a) * 1000 - x.length_m) > 1:
                 housekeeping.append({"id": f"HK-{len(housekeeping) + 1:02d}", "text": f"Schedule D Annex II row {x.sr}: {fmt_ch(x.a)} to {fmt_ch(x.b)} is {round((x.b - x.a) * 1000):,} m, but the row states {x.length_m:,} m.",
                                      "locator": x.loc.text})
+    for text, loc in align_hk:
+        housekeeping.append({"id": f"HK-{len(housekeeping) + 1:02d}", "text": text, "locator": loc})
     if pick["P"]:
         project_nh = project["short_name"].removeprefix("NH-") if project["short_name"].startswith("NH-") else None
         for text, loc in r06.foreign_project_text(pick["P"].path, project_nh):
@@ -547,6 +585,10 @@ def run(progress: Progress | None = None, stage: Callable[[int, str], None] | No
         for text, loc in r06.error_cells(pick["E"].path):
             housekeeping.append({"id": f"HK-{len(housekeeping) + 1:02d}", "text": text, "locator": loc})
 
+    if alignment:  # GIS-ready: every observation at a design chainage gets a map position
+        for o in observations:
+            if o.get("chainage") is not None and o.get("position") is None:
+                o["position"] = alignment[0].position(o["chainage"])
     stage(5, "")
     t_checks = time.monotonic() - t0
     drafter = (request_service.draft_all(observations, SOURCE_NAME, progress=lambda i, n: stage(5, f"Drafting consultant requests {i}/{n} (local LLM)"))
@@ -575,7 +617,8 @@ def run(progress: Progress | None = None, stage: Callable[[int, str], None] | No
                      "asset_types": {k: _label(k) for k in CLASS_ORDER if any(x["asset_type"] == k for x in corridor_assets)},
                      "assets": corridor_assets,
                      "speed_sections": r03.sections_filled(sd, default_speed, project["design_from"], project["design_to"]) if default_speed else [],
-                     "curves": corridor_curves, "anchors": _anchors(files, project)},
+                     "curves": corridor_curves, "anchors": _anchors(files, project),
+                     "alignment": alignment[1] if alignment else None},
         "matches": matches,
         "coverage": {"rows": [{"asset_class": _label(k) + ("es" if _label(k).endswith("s") else "s"), **{x: c[x] for x in ("eligible", "agree", "conflict", "uncertain", "not_assessed")}}
                               for k, c in sorted(cov.items(), key=lambda kv: CLASS_ORDER.index(kv[0]) if kv[0] in CLASS_ORDER else 99)]

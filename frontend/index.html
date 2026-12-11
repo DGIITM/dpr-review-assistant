@@ -315,7 +315,7 @@ body{margin:0;background:#f5f5f7;-webkit-font-smoothing:antialiased;font-family:
 
     <!-- 5 EXPLORER -->
     <div v-if="scrFlags.explorer && ex" class="screen">
-      <div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="title">Chainage explorer</div><div class="sub">{{ ex.summary }}</div></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="title">Chainage explorer</div><div class="sub">{{ ex.summary }}</div><div v-if="corridor&&corridor.alignment" class="sub" style="font-size:12px;margin-top:2px">Alignment KMZ: {{ corridor.alignment.note }}</div></div>
         <div style="display:flex;border:1px solid #d2d2d7;border-radius:8px;overflow:hidden"><button style="border:0;background:#0066cc;color:#fff;padding:6px 14px;font-weight:600">Corridor</button><button disabled title="Coming: satellite and drainage reality check" style="border:0;border-left:1px solid #d2d2d7;background:#f5f5f7;color:#86868b;padding:6px 14px;cursor:not-allowed">Map view · coming: satellite &amp; drainage reality check</button></div></div>
       <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
         <div style="display:flex;border:1px solid #d2d2d7;border-radius:8px;overflow:hidden"><button v-for="md in ex.modes" :key="md.l" @click="md.go" :disabled="md.dis" :title="md.tip" :style="{border:0,background:md.bg,color:md.fg,padding:'5px 12px',cursor:md.cur,fontWeight:500}">{{ md.l }}</button></div>

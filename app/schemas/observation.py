@@ -69,6 +69,7 @@ class Observation(BaseModel):
     asset_type: str
     chainage: float | None = None
     chainage_text: str | None = None  # used when chainage is None ("Corridor", "—")
+    position: tuple[float, float] | None = None  # (latitude, longitude) from the alignment KMZ, when the package has one
     title: str
     family: Literal["Cross-source", "Count", "Arithmetic", "Design speed", "Completeness"]
     sources: list[SourceCode]

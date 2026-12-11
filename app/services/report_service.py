@@ -174,7 +174,7 @@ def _workbook(obs, path: Path) -> None:
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "Findings"
-    head = ["ID", "Severity (suggested)", "Rule", "Asset", "Chainage", "Finding", "Document", "Value", "Differs", "Remarks", "Locator", "Request to consultant", "Request origin"]
+    head = ["ID", "Severity (suggested)", "Rule", "Asset", "Chainage", "Finding", "Document", "Value", "Differs", "Remarks", "Locator", "Request to consultant", "Request origin", "Latitude", "Longitude"]
     ws.append(head)
     for c in ws[1]:
         c.font, c.fill = Font(bold=True), PatternFill("solid", fgColor="EEEEF2")
@@ -187,8 +187,9 @@ def _workbook(obs, path: Path) -> None:
             rows = [("Schedules", "referenced as enclosed", "", o.gap.searched, o.gap.referenced_by)]
         for i, r in enumerate(rows):
             ws.append([o.id, SEV[o.severity], o.rule_id, o.asset, o.chainage_text or pkg.fmt_ch(o.chainage), o.title, *r,
-                       req if i == 0 else "", origin if i == 0 else ""])
-    for col, w in zip("ABCDEFGHIJKLM", (9, 10, 6, 22, 11, 34, 14, 16, 7, 26, 34, 70, 16)):
+                       req if i == 0 else "", origin if i == 0 else "",
+                       o.position[0] if o.position and i == 0 else None, o.position[1] if o.position and i == 0 else None])
+    for col, w in zip("ABCDEFGHIJKLMNO", (9, 10, 6, 22, 11, 34, 14, 16, 7, 26, 34, 70, 16, 11, 11)):
         ws.column_dimensions[col].width = w
     for row in ws.iter_rows(min_row=2):
         for c in row:
