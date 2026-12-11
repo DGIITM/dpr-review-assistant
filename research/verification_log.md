@@ -24,3 +24,27 @@ Each headline figure from the agent reports was spot-checked independently on 9 
 - Agent A: CAG 2025 Schedule-A coordinate-mismatch case (Rs 17.52 cr) and TxDOT audit figures. Open the primary PDFs if we use them.
 - Agent B: UK DMRB GG 101 Departures process and FHWA 10 controlling criteria. These are well-known and low risk, but quote the clause and document numbers correctly.
 - Agent C: Docling CPU speed (about 3 s/page, authors' figure) and licences (PyMuPDF AGPL: note the implication for source release).
+
+## IRC:SP:84-2019 clauses used by the criteria pack (verified 11 Dec 2026)
+
+Source: published text of IRC:SP:84-2019, *Manual of Specifications & Standards for Four Laning of Highways*,
+Public.Resource.Org copy (https://law.resource.org/pub/in/bis/irc/irc.gov.in.sp.084.2019.pdf). This is the manual
+the sample package itself declares. Page numbers are PDF pages. Each value below was read in the text.
+
+| Clause | What it says (paraphrased) | PDF page | Used by |
+|---|---|---|---|
+| Table 2.1, §2.2.1 | Plain and rolling terrain: ruling design speed 100 km/h, minimum 80 km/h; mountainous and steep: 60 / 40 | 19 | R-03 |
+| §2.2.2 | Ruling speed in general; a speed other than the ruling speed only where indicated as a deviation in Schedule D | 19 | R-03 |
+| §2.4 | Standard lane width 3.5 m | 19 | (reference) |
+| §2.9.1 | Geometric design conforms to IRC:73 except as indicated in the manual | 21 | (reference) |
+| §2.9.3 | Superelevation at most 7 % below the desirable minimum radius, 5 % above it | 21 | R-09 |
+| §2.9.4, Table 2.6 | Plain and rolling: desirable minimum radius 400 m, absolute minimum 250 m; below desirable only for sections indicated in Schedule B | 22 | R-09 |
+| §2.9.5, Table 2.7 | Safe stopping sight distance 180 m at 100 km/h, 130 m at 80 km/h; desirable minimum 360 m / 260 m | 22 | (reference) |
+| §2.10.2 | Minimum clearance at underpasses: VUP 5.5 m vertical / 20 m horizontal; LVUP 4 m / 12 m; SVUP 4 m / 7 m | 23 | R-07 |
+| §2.11.1 | Span arrangement of overpass structures as specified in Schedule B | 23 | R-01 |
+| §2.13.1 | Type and location of grade-separated structures as specified in Schedule B; a clearance different from the minimum is also specified in Schedule B | 25 | R-01, R-02, R-07 |
+| §2.13.4 (ii) | Pedestrian crossings are SVUP / FOB (no separate pedestrian or cattle underpass in this edition) | 25 | R-07 |
+| §7.7 (ii), (iii) | New pipe culverts at least 1200 mm diameter; existing pipes of 900 mm or more may be extended, smaller ones replaced | 68 | R-08 |
+
+Not verified, so not cited: IRC:SP:23 (vertical curves; the manual refers to it in §2.9.6) and IRC:73. Vertical-curve K values
+are therefore still judged against the package's own K table (R-03).

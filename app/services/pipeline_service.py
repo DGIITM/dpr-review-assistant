@@ -14,7 +14,7 @@ import yaml
 
 from app.core.config import settings
 from app.services import ingest_service, match_service, request_service
-from app.services.checks import r01_attributes as r01, r02_counts as r02, r03_speed as r03, r04_completeness as r04, r06_hygiene as r06
+from app.services.checks import irc_sp84, r01_attributes as r01, r02_counts as r02, r03_speed as r03, r04_completeness as r04, r06_hygiene as r06
 from app.services.extract import cost_estimate, curve_report, kmz_alignment, patsc_ppt, pp_drawings, sched_a, sched_b, sched_d, textlayer
 from app.services.extract.base import Fact, Failure, Loc
 from app.services.extract.normalise import CLASS_LABEL, fmt_ch, span_text
@@ -315,6 +315,117 @@ def _speed_obs(oid: str, g: list, sd: sched_d.SchedD, default: int, rmin: dict, 
     }
 
 
+# ---------------------------------------------------------------- IRC:SP:84-2019 observations
+IRC_SRC = "IRC:SP:84-2019, checked against the published text (Public.Resource.Org copy)"
+
+
+def _clearance_obs(oid: str, cls: str, flags: list, ev: EvidenceIndex) -> dict:
+    label = _label(cls)
+    f0 = flags[0]
+    rows = []
+    for i, fl in enumerate(flags):
+        f = fl.fact
+        val = f"clear span {fl.horizontal:g} m · vertical {fl.vertical:g} m" if fl.vertical is not None else f"clear span {fl.horizontal:g} m"
+        loc = ev.add(f"{oid}.r{i}", "S", f.loc, f"{label} @ {fmt_ch(f.ch)} · {val}", discrepant=True)
+        rows.append({"source": "S", "value": val, "remark": f"minimum {fl.h_min:g} m · {fl.v_min:g} m", "locator": loc, "discrepant": True,
+                     "chainage_text": fmt_ch(f.ch)})
+    short = sorted({k for fl in flags for k in fl.short})
+    vals = sorted({(fl.vertical, fl.horizontal) for fl in flags}, key=str)
+    stated = "; ".join(f"vertical {v:g} m" if "vertical" in short and v is not None else f"clear span {h:g} m" for v, h in vals)
+    where = ", ".join(fmt_ch(fl.fact.ch) for fl in flags[:8]) + (" …" if len(flags) > 8 else "")
+    pup = cls == "PUP"
+    req = (f"Vertical and horizontal clearance at underpasses not less than: VUP 5.5 m / 20 m, LVUP 4 m / 12 m, SVUP 4 m / 7 m (§2.10.2). "
+           f"A lower clearance is permitted where Schedule B specifies it (§2.13.1)."
+           + (" The 2019 manual has no separate pedestrian/cattle underpass: pedestrian crossings are SVUP or FOB (§2.13.4 ii)." if pup else ""))
+    return {
+        "id": oid, "kind": "compare", "severity": "minor",
+        "severity_basis": "below the §2.10.2 minimum, but Schedule B states it, which §2.13.1 permits: confirm intended",
+        "asset": label + ("es" if label.endswith("s") else "s"), "asset_type": cls, "chainage": flags[0].fact.ch,
+        "title": f"{label}{'es' if label.endswith('s') else 's'}: {' and '.join(short)} clearance below the IRC:SP:84 minimum",
+        "family": "Standards (IRC)", "sources": ["S"],
+        "summary": f"{len(flags)} in Schedule B · {stated} · minimum {f0.v_min:g} m vertical, {f0.h_min:g} m horizontal ({'SVUP' if pup else cls})",
+        "match_basis": "Schedule B underpass tables (clear span, minimum vertical clearance) against the manual's minimum",
+        "attribute": "Clearance", "rule_id": "R-07", "rows": rows,
+        "requirement": req, "requirement_source": f"{IRC_SRC}: §2.10.2, §2.13.1" + (", §2.13.4 (ii)" if pup else "") + ". Criteria pack R-07.",
+        "request_template": (f"Schedule B specifies {len(flags)} {label.lower()}{'es' if label.endswith('s') else 's'} (Ch {where}) with {stated}. "
+                             f"IRC:SP:84-2019 §2.10.2 sets at least {f0.v_min:g} m vertical and {f0.h_min:g} m horizontal clearance"
+                             + (" for SVUPs, the type §2.13.4 (ii) provides for pedestrian crossings" if pup else "")
+                             + ", and §2.13.1 permits less only where Schedule B specifies it. Please confirm that the reduced clearance is intended "
+                             "and state the reason (for example, the users the structure is meant for)."),
+    }
+
+
+def _pipe_obs(oid: str, below: list[Fact], ev: EvidenceIndex) -> dict:
+    rows = []
+    for i, f in enumerate(below):
+        loc = ev.add(f"{oid}.r{i}", f.source, f.loc, f"Pipe culvert @ {fmt_ch(f.ch)} · {span_text(f.span)}", discrepant=True)
+        rows.append({"source": f.source, "value": span_text(f.span), "remark": "minimum 1.2 m diameter", "locator": loc, "discrepant": True,
+                     "chainage_text": fmt_ch(f.ch)})
+    where = ", ".join(sorted({fmt_ch(f.ch) for f in below}))
+    return {
+        "id": oid, "kind": "compare", "severity": "major", "severity_basis": "pipe below the 1200 mm minimum diameter of §7.7 (ii)",
+        "asset": "Pipe culverts", "asset_type": "HPC", "chainage": min(f.ch for f in below), "title": "Pipe culvert below the IRC:SP:84 minimum diameter",
+        "family": "Standards (IRC)", "sources": sorted({f.source for f in below}), "summary": f"{len(below)} statement(s) below 1.2 m at {where}",
+        "match_basis": "pipe diameter as stated in each document", "attribute": "Diameter", "rule_id": "R-08", "rows": rows,
+        "requirement": "New pipe culverts at least 1200 mm diameter; existing pipes below 900 mm replaced by at least 1200 mm (§7.7 ii, iii).",
+        "requirement_source": f"{IRC_SRC}: §7.7. Criteria pack R-08.",
+        "request_template": f"Pipe culverts at Ch {where} are stated with a diameter below 1.2 m. IRC:SP:84-2019 §7.7 requires at least 1200 mm for new "
+                            "pipe culverts. Please revise the diameter, or confirm that these are existing pipes of 900 mm or more being extended.",
+    }
+
+
+def _radius_obs(oid: str, g: list, sd: sched_d.SchedD, default: int, ev: EvidenceIndex) -> dict:
+    f0 = g[0]
+    chs = [x for f in g for x in (f.curve.start, f.curve.end)]
+    window = (round(min(chs) - 0.6, 3), round(max(chs) + 0.6, 3))
+    curves = []
+    for i, f in enumerate(g):
+        c = f.curve
+        loc = ev.add(f"{oid}.c{i}", "C", c.loc, f"{c.id} · R {c.radius:g} m · V {c.v}", discrepant=f.severity == "major")
+        curves.append({"id": c.id, "locator": loc, "v_tagged": c.v, "start": c.start, "end": c.end, "radius_m": c.radius,
+                       "r_min_tagged_m": c.r_min, "r_min_required_m": f.limit})
+    n = len(g)
+    where = ", ".join(fmt_ch(f.curve.start) for f in g[:6]) + (" …" if n > 6 else "")
+    radii = ", ".join(f"{f.curve.radius:g} m" for f in g[:6]) + (" …" if n > 6 else "")
+    absolute = f0.limit == irc_sp84.R_ABSOLUTE
+    own = sorted({f.curve.r_min for f in g if f.curve.r_min})
+    own_txt = f" The curve report applies a minimum radius of {', '.join(f'{x:g} m' for x in own)}." if own else ""
+    if absolute:
+        req_txt = (f"{n} horizontal curve{'s' if n > 1 else ''} at Ch {where} have radii of {radii}, below the absolute minimum of 250 m in IRC:SP:84-2019 Table 2.6."
+                   + (" They lie in Schedule D deviation sections: please confirm that the deviation is meant to cover the radius." if f0.in_deviation else
+                      " Please revise the geometry, or record the locations as deviations in Schedule D with the justification."))
+    else:
+        req_txt = (f"{n} horizontal curve{'s' if n > 1 else ''} at Ch {where} have radii of {radii}, below the desirable minimum of 400 m in IRC:SP:84-2019 Table 2.6."
+                   f"{own_txt} §2.9.4 allows this only for sections indicated in Schedule B, and Schedule B does not indicate them. "
+                   "Please list these sections in Schedule B with the reason, or revise the radii.")
+    return {
+        "id": oid, "kind": "speed", "severity": f0.severity, "severity_basis": f0.basis,
+        "asset": "Horizontal curves", "asset_type": "HC", "chainage": min(chs),
+        "title": f"Horizontal curve{'s' if n > 1 else ''} below the IRC:SP:84 {'absolute' if absolute else 'desirable'} minimum radius",
+        "family": "Standards (IRC)", "sources": ["C"],
+        "summary": f"{n} curve{'s' if n > 1 else ''} at {where} · R {radii} · Table 2.6 {'absolute' if absolute else 'desirable'} minimum {f0.limit:g} m",
+        "match_basis": "curve radius from the curve report compared with Table 2.6 (plain and rolling terrain)", "attribute": "Radius", "rule_id": "R-09", "rows": [],
+        "speed": {"curve_type": "horizontal", "window": window, "sections": r03.sections_filled(sd, default, *window) if default else [],
+                  "curves": curves, "schedule_ref": {"text": "IRC:SP:84-2019 Table 2.6"}, "required_speed": default or f0.curve.v},
+        "requirement": "Radius not less than the desirable minimum (400 m, plain and rolling terrain) except for sections indicated in Schedule B, "
+                       "where it is not less than the absolute minimum (250 m) (§2.9.4, Table 2.6). Superelevation at most 7 % (§2.9.3).",
+        "requirement_source": f"{IRC_SRC}: §2.9.4 Table 2.6. Criteria pack R-09.",
+        "request_template": req_txt,
+    }
+
+
+def _radius_groups(flags: list) -> list[list]:
+    out: list[list] = []
+    for f in sorted(flags, key=lambda f: (f.severity, f.limit, f.in_deviation, f.curve.start)):
+        last = out[-1] if out else None
+        if last and (last[-1].severity, last[-1].limit, last[-1].in_deviation) == (f.severity, f.limit, f.in_deviation) \
+                and f.curve.start - last[-1].curve.end <= r03.GROUP_GAP_KM:
+            last.append(f)
+        else:
+            out.append([f])
+    return out
+
+
 # ---------------------------------------------------------------- project
 def _project(files: list[ingest_service.FileInfo], sched_b_file: ingest_service.FileInfo | None) -> dict:
     head = ""
@@ -531,6 +642,28 @@ def run(progress: Progress | None = None, stage: Callable[[int, str], None] | No
     cov_speed = {"horizontal": (len(hcs), {f.curve.id for f in r03.flags(hcs, [], ktab, rmin, sd, default_speed)} if default_speed else set()),
                  "vertical": (len(vcs), {f.curve.id for f in r03.flags([], vcs, ktab, rmin, sd, default_speed)} if default_speed else set())}
 
+    # R-07..R-09: IRC:SP:84-2019 (the manual the package declares), thresholds verified against the published text
+    irc_rows = []
+    n_clear, clear_flags = irc_sp84.clearances(facts)
+    for cls in sorted({fl.fact.cls for fl in clear_flags}):
+        g = [fl for fl in clear_flags if fl.fact.cls == cls]
+        observations.append(_clearance_obs(ids.obs(f"R-07|{cls}"), cls, g, ev))
+    if n_clear:
+        irc_rows.append({"asset_class": "Underpass clearances (IRC §2.10.2)", "eligible": n_clear, "agree": n_clear - len(clear_flags),
+                         "conflict": len(clear_flags), "uncertain": 0, "not_assessed": 0})
+    n_pipe, small = irc_sp84.pipes(facts)
+    if small:
+        observations.append(_pipe_obs(ids.obs("R-08|HPC"), small, ev))
+    if n_pipe:
+        irc_rows.append({"asset_class": "Pipe culvert diameters (IRC §7.7)", "eligible": n_pipe, "agree": n_pipe - len(small),
+                         "conflict": len(small), "uncertain": 0, "not_assessed": 0})
+    if hcs:
+        n_r, r_flags = irc_sp84.radii(hcs, sd)
+        for g in _radius_groups(r_flags):
+            observations.append(_radius_obs(ids.obs(f"R-09|{g[0].severity}|{g[0].limit:g}|{g[0].curve.start:.3f}"), g, sd, default_speed, ev))
+        irc_rows.append({"asset_class": "Curve radii (IRC Table 2.6)", "eligible": n_r, "agree": n_r - len(r_flags),
+                         "conflict": len(r_flags), "uncertain": 0, "not_assessed": 0})
+
     # R-04 completeness: referenced as attached/enclosed → present in the package?
     deliverables: list[dict] = []
     ref_docs = [f for f in files if f.type == "PDF" and re.search(r"schedule\s*[a-d]\b|main\s+report", f.name, re.I)]
@@ -623,7 +756,7 @@ def run(progress: Progress | None = None, stage: Callable[[int, str], None] | No
         "coverage": {"rows": [{"asset_class": _label(k) + ("es" if _label(k).endswith("s") else "s"), **{x: c[x] for x in ("eligible", "agree", "conflict", "uncertain", "not_assessed")}}
                               for k, c in sorted(cov.items(), key=lambda kv: CLASS_ORDER.index(kv[0]) if kv[0] in CLASS_ORDER else 99)]
                      + [{"asset_class": f"{k.capitalize()} curves", "eligible": n, "agree": n - len(fl), "conflict": len(fl), "uncertain": 0, "not_assessed": 0}
-                        for k, (n, fl) in cov_speed.items() if n],
+                        for k, (n, fl) in cov_speed.items() if n] + irc_rows,
                      "failures": [{"file": Path(fl.file).name, "reason": fl.reason, "locator": fl.locator} for fl in failures],
                      "ocr_pages": [{"file": Path(f).name, "page": p + 1, "chars": n, "confidence": c} for f, p, n, c in textlayer.ocr_pages()],
                      "evaluation": None, "held_out_frozen_on": None},

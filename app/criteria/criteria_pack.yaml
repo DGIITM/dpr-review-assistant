@@ -1,30 +1,33 @@
 # DPR review criteria pack. Rule wording, thresholds and requirement sources only: no package values.
-# A code clause is cited only after it has been verified against the governing edition; until then
-# the requirement is stated as cross-document consistency or as the package's own declared criteria.
-version: v0.4
-review_status: "Prepared by the team; engineer review pending"
+# A code clause is cited only after it has been checked against the published text of the governing edition
+# (the edition the package itself declares). "verified" records where it was checked.
+version: v0.5
+review_status: "Clauses checked against the published IRC:SP:84-2019 text; no engineer review"
 rules:
   - id: R-01
     text: "A structure listed in Schedule B is described the same way (span arrangement, crossing type, proposal) in the drawings, the PATSC deck and the cost estimate."
-    clause: "Cross-document consistency; no code clause cited"
-    edition: "—"
-    effective: "—"
+    clause: "IRC:SP:84-2019 §2.13.1 (type and location of grade-separated structures as specified in Schedule B) and §2.11.1 (span arrangement as specified in Schedule B); cross-document consistency with Schedule B"
+    edition: "IRC:SP:84-2019"
+    effective: "2019"
     wording: shall
-    version: "0.4"
+    version: "0.5"
+    verified: "Published text, Public.Resource.Org copy: §2.11.1 PDF p.23, §2.13.1 PDF p.25"
   - id: R-02
     text: "Structure counts per class agree between the Schedule B summary, its own detailed lists, the PATSC deck and the drawings."
-    clause: "Cross-document consistency; no code clause cited"
-    edition: "—"
-    effective: "—"
+    clause: "IRC:SP:84-2019 §2.13.1 (structures as specified in Schedule B); cross-document consistency"
+    edition: "IRC:SP:84-2019"
+    effective: "2019"
     wording: shall
-    version: "0.4"
+    version: "0.5"
+    verified: "Published text, Public.Resource.Org copy: §2.13.1 PDF p.25"
   - id: R-03
-    text: "Design speed assumed for each curve matches the design speed Schedule D declares for that chainage; radius and K meet the package's own criteria at the declared speed."
-    clause: "Schedule D design speed; curve report criteria tables (package's own)"
-    edition: "—"
-    effective: "—"
+    text: "Design speed assumed for each curve matches the design speed for that chainage: the ruling speed except where Schedule D lists a deviation; radius and K meet the package's own criteria at that speed."
+    clause: "IRC:SP:84-2019 Table 2.1 (plain and rolling: ruling 100 km/h, minimum 80 km/h) and §2.2.2 (a speed other than the ruling speed only where indicated as a deviation in Schedule D); K and minimum radius from the curve report's own criteria tables"
+    edition: "IRC:SP:84-2019"
+    effective: "2019"
     wording: shall
-    version: "0.4"
+    version: "0.5"
+    verified: "Published text, Public.Resource.Org copy: Table 2.1 and §2.2.2, PDF p.19"
   - id: R-04
     text: "Every document the schedules say is attached or enclosed is present in the submitted package."
     clause: "Completeness of the submission; no code clause cited"
@@ -33,12 +36,12 @@ rules:
     wording: shall
     version: "0.4"
   - id: R-05
-    text: "Stated totals equal the sum of their rows; summary counts equal the rows of their own lists."
+    text: "Stated totals equal the sum of their rows; summary counts equal the rows of their own lists; the alignment file covers the design extent."
     clause: "Arithmetic integrity; no code clause cited"
     edition: "—"
     effective: "—"
     wording: shall
-    version: "0.4"
+    version: "0.5"
   - id: R-06
     text: "Documents carry no text from other projects, no broken formulas and no numbering gaps."
     clause: "Presentation hygiene; no code clause cited"
@@ -46,3 +49,27 @@ rules:
     effective: "—"
     wording: should
     version: "0.4"
+  - id: R-07
+    text: "Underpass clearances are not less than the manual's minimum (VUP 5.5 m vertical / 20 m horizontal, LVUP 4 m / 12 m, SVUP 4 m / 7 m); a lower clearance is stated in Schedule B and confirmed as intended. Pedestrian crossings are compared with the SVUP minimum."
+    clause: "IRC:SP:84-2019 §2.10.2 (minimum clearances), §2.13.1 (a different clearance to be specified in Schedule B), §2.13.4 (ii) (pedestrian crossings are SVUP/FOB)"
+    edition: "IRC:SP:84-2019"
+    effective: "2019"
+    wording: shall
+    version: "0.5"
+    verified: "Published text, Public.Resource.Org copy: §2.10.2 PDF p.23, §2.13.1 and §2.13.4 PDF p.25"
+  - id: R-08
+    text: "Pipe culverts are at least 1200 mm in diameter (existing pipes of 900 mm or more may be extended)."
+    clause: "IRC:SP:84-2019 §7.7 (ii) and (iii)"
+    edition: "IRC:SP:84-2019"
+    effective: "2019"
+    wording: shall
+    version: "0.5"
+    verified: "Published text, Public.Resource.Org copy: §7.7, PDF p.68"
+  - id: R-09
+    text: "Horizontal curve radii are not less than the desirable minimum (400 m, plain and rolling terrain), except for sections indicated in Schedule B, where they are not less than the absolute minimum (250 m)."
+    clause: "IRC:SP:84-2019 §2.9.4, Table 2.6; superelevation limits §2.9.3"
+    edition: "IRC:SP:84-2019"
+    effective: "2019"
+    wording: shall
+    version: "0.5"
+    verified: "Published text, Public.Resource.Org copy: §2.9.3 PDF p.21, §2.9.4 Table 2.6 PDF p.22"

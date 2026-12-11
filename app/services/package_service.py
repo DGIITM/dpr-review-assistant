@@ -131,7 +131,9 @@ def _observations() -> dict[str, tuple[Observation, dict | None]]:
             sp["schedule_ref"] = _locator(o["id"], "sd", sp["schedule_ref"])
             for i, cv in enumerate(sp["curves"]):
                 cv["locator"] = _locator(o["id"], f"c{i}", cv["locator"])
-            ev_ids = [cv["locator"]["evidence_id"] for cv in sp["curves"]] + [sp["schedule_ref"]["evidence_id"]]
+            ev_ids = [cv["locator"]["evidence_id"] for cv in sp["curves"]]
+            if o.get("rule_id") != "R-09":  # R-09's reference is the IRC table itself, not a page of the package
+                ev_ids.append(sp["schedule_ref"]["evidence_id"])
         if o.get("chainage") is None and not o.get("chainage_text"):
             o["chainage_text"] = "—"
         if not o.get("match_items") and o["kind"] == "compare":

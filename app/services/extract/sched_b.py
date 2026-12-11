@@ -133,6 +133,10 @@ def extract(path: Path, rel: str) -> tuple[list[Fact], dict, list[Failure]]:
                 span = _ocr_span(rest)
             cross = _CROSSING.search(rest or "")
             attrs = {"proposal": proposal}
+            if base.startswith("2.9"):  # underpass tables: "*Clear Span Arrangement" then "Minimum Vertical Clearance (m)"
+                vc = re.search(r"\d{1,2}\s*[xX×]\s*\d{1,3}(?:\.\d+)?\s*m?\s+(\d{1,2}(?:\.\d{1,2})?)\b", rest or "")
+                if vc and 1.5 <= float(vc.group(1)) <= 9:
+                    attrs["vertical_clearance_m"] = float(vc.group(1))
             if cross:
                 attrs["crossing"] = cross.group(1).title()
             label = CLASS_LABEL.get(cls, cls)

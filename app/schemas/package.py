@@ -262,6 +262,7 @@ class Rule(BaseModel):
     effective: str
     wording: Literal["shall", "should"]
     version: str
+    verified: str = ""  # where and how the clause was checked against the published text
     used_by: list[str] = []
 
 

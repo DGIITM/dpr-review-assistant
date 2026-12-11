@@ -85,8 +85,13 @@ def _finding_html(o) -> str:
                       + (f'<td>R {c.radius_m:g} m</td><td>R min @ {sp.required_speed}: {c.r_min_required_m or "—"} m</td>' if c.radius_m is not None
                          else f'<td>{c.crest_sag} K {c.k_value:g}</td><td>K req @ {sp.required_speed}: {c.k_required or "—"}</td>')
                       + f'<td>{c.v_tagged} km/h</td><td class="loc">{e(c.locator.text)}</td></tr>' for c in sp.curves)
-        parts.append(f'<table class="rows"><tr><th>Curve</th><th>Chainage</th><th>Value</th><th>Required (package\'s own table)</th><th>Tagged V</th><th>Where</th></tr>{trs}'
-                     f'<tr><td colspan="6">Schedule D requires {sp.required_speed} km/h here · <span class="loc">{e(sp.schedule_ref.text)}</span></td></tr></table>')
+        irc = o.rule_id == "R-09"
+        if irc:
+            trs = "".join(f'<tr><td>{c.id}</td><td>{pkg.fmt_ch(c.start)}</td><td>R {c.radius_m:g} m</td><td>Table 2.6: {c.r_min_required_m:g} m'
+                          f' (curve report applies {c.r_min_tagged_m or "—"} m)</td><td>{c.v_tagged} km/h</td><td class="loc">{e(c.locator.text)}</td></tr>' for c in sp.curves)
+        parts.append(f'<table class="rows"><tr><th>Curve</th><th>Chainage</th><th>Value</th><th>Required ({"IRC:SP:84-2019" if irc else "package&#39;s own table"})</th><th>Tagged V</th><th>Where</th></tr>{trs}'
+                     + (f'<tr><td colspan="6">IRC:SP:84-2019 §2.9.4 Table 2.6: desirable minimum 400 m, absolute minimum 250 m (plain and rolling terrain)</td></tr></table>' if irc else
+                        f'<tr><td colspan="6">Schedule D requires {sp.required_speed} km/h here · <span class="loc">{e(sp.schedule_ref.text)}</span></td></tr></table>'))
     ids = list(dict.fromkeys(o.evidence_ids + [r.locator.evidence_id for r in o.rows if "(searched)" not in r.locator.text and "not found" not in r.value]))[:4]
     figs = "".join(_evidence_html(i) for i in ids)
     if figs:

@@ -470,7 +470,7 @@ body{margin:0;background:#f5f5f7;-webkit-font-smoothing:antialiased;font-family:
       <div class="panel" style="overflow:hidden">
         <div class="thead" style="display:grid;grid-template-columns:56px minmax(0,1.4fr) minmax(0,1.3fr) 80px 100px 70px 50px minmax(0,1fr);gap:10px;padding:7px 16px"><span>ID</span><span>Rule</span><span>Clause</span><span>Edition</span><span>Effective</span><span>Wording</span><span>Ver</span><span>Used this run</span></div>
         <div v-for="r in rules" :key="r.id" style="display:grid;grid-template-columns:56px minmax(0,1.4fr) minmax(0,1.3fr) 80px 100px 70px 50px minmax(0,1fr);gap:10px;padding:9px 16px;border-top:1px solid #ececf0;align-items:start">
-          <span class="mono sub" style="font-weight:500;font-size:12px">{{ r.id }}</span><span style="font-weight:500">{{ r.t }}</span><span style="color:#424245">{{ r.cl }}</span><span class="mono" style="font-size:12px">{{ r.ed }}</span><span class="mono" style="font-size:12px">{{ r.eff }}</span><span style="font-style:italic">{{ r.w }}</span><span class="mono" style="font-size:12px">{{ r.v }}</span>
+          <span class="mono sub" style="font-weight:500;font-size:12px">{{ r.id }}</span><span style="font-weight:500">{{ r.t }}</span><span style="color:#424245">{{ r.cl }}<span v-if="r.ver" style="display:block;font-size:11.5px;color:#248a3d;margin-top:2px">✓ {{ r.ver }}</span></span><span class="mono" style="font-size:12px">{{ r.ed }}</span><span class="mono" style="font-size:12px">{{ r.eff }}</span><span style="font-style:italic">{{ r.w }}</span><span class="mono" style="font-size:12px">{{ r.v }}</span>
           <div style="display:flex;flex-wrap:wrap;gap:3px"><button v-for="u in r.used" :key="u.id" @click="u.open" class="src" style="cursor:pointer">{{ u.id }}</button><span v-if="r.unused" style="font-size:12px;color:#86868b">not used</span></div>
         </div>
       </div>
@@ -717,7 +717,7 @@ const App={
     qList(){const qi=Math.min(this.qi,Math.max(0,this.qListRaw.length-1));return this.qListRaw.map((o,i)=>({...o,qbg:i===qi?'#f5f9ff':'#fff',qbd:i===qi?'#0066cc':'#e1e1e6',qsh:i===qi?'0 0 0 1px #0066cc':'none'}));},
     qEmpty(){return !this.qListRaw.length;},
     filters(){const f=this.f;const types=Object.entries(this.corridor?this.corridor.asset_types:{}).concat([['HC','Horizontal curves'],['VC','Vertical curves']]);
-      const defs=[['sev','Severity: all',Object.entries(SEV).map(([k,v])=>[k,v.l])],['fam','Check family: all',['Cross-source','Count','Arithmetic','Design speed','Completeness'].map(x=>[x,x])],
+      const defs=[['sev','Severity: all',Object.entries(SEV).map(([k,v])=>[k,v.l])],['fam','Check family: all',['Cross-source','Count','Arithmetic','Design speed','Completeness','Standards (IRC)'].map(x=>[x,x])],
         ['st','Status: all',[['pending','Pending'],['accepted','Accepted'],['dismissed','Dismissed'],['evidence','Needs evidence']]],['cls','Asset class: all',types],
         ['rng','Chainage: all',this.rngs.map(([k,a,b])=>[k,Math.round(a)+'–'+Math.round(b)+' km'])],['src','Source: all',Object.entries(SRC).map(([k,v])=>[k,v.n])]];
       return defs.map(([k,l,o])=>({k,label:l,v:f[k],bd:f[k]==='all'?'#d2d2d7':'#0066cc',set:e=>this.setF(k,e.target.value),opts:[{v:'all',l},...o.map(([v,l2])=>({v,l:l2}))]}));},
@@ -753,9 +753,11 @@ const App={
       const curves=sp.curves.map(c=>{const id=c.locator.evidence_id;
         if(horiz){const meets=c.radius_m>=c.r_min_required_m;return {id:c.id,cells:[fc(c.start)+' → '+fc(c.end),c.radius_m+' m',c.r_min_tagged_m+' m',c.r_min_required_m+' m'],v:c.v_tagged+' km/h',ok:meets,okL:meets?'✓ yes':'✗ no',loc:c.locator.text,open:()=>this.openLb(id)};}
         const meets=c.k_value>=c.k_required;return {id:c.id,cells:[fc(c.pvi),c.crest_sag,String(c.k_value),String(c.k_required)],v:c.v_tagged+' km/h',ok:meets,okL:meets?'✓ yes':'✗ no',loc:c.locator.text,open:()=>this.openLb(id)};});
-      const vt=sp.curves[0].v_tagged,rq=sp.required_speed;const cols=horiz?['Curve','Extent','Radius','Min R @ '+vt,'Min R @ '+rq,'V tagged','Meets '+rq+'?','Locator']:['Curve','PVI','Type','K','K min @ '+rq,'V tagged','Meets '+rq+'?','Locator'];
+      const vt=sp.curves[0].v_tagged,rq=sp.required_speed,irc=o.rule_id==='R-09';const cols=irc?['Curve','Extent','Radius','Curve report min R','IRC Table 2.6 min','V tagged','Meets IRC?','Locator']:horiz?['Curve','Extent','Radius','Min R @ '+vt,'Min R @ '+rq,'V tagged','Meets '+rq+'?','Locator']:['Curve','PVI','Type','K','K min @ '+rq,'V tagged','Meets '+rq+'?','Locator'];
       const grid=horiz?'56px 120px 58px 70px 74px 86px 66px minmax(0,1fr)':'56px 70px 50px 40px 74px 86px 66px minmax(0,1fr)';
       const sec=sp.sections.find(([x,y])=>x<=a+1e-9&&y>=b-1e-9)||sp.sections.find(([x,y])=>y>a&&x<b);
+      if(irc)return {title:'Horizontal curves vs IRC:SP:84-2019 Table 2.6 · Design Ch '+fc(a)+' → '+fc(b),ticks,segs,bands,curves,cols,grid,
+        lane:'Curve report · tagged '+vt,schedLine:'IRC:SP:84-2019 §2.9.4 Table 2.6 (plain & rolling): desirable minimum 400 m · absolute minimum 250 m',schedLoc:sp.schedule_ref.text,openD:()=>{}};
       return {title:(horiz?'Horizontal':'Vertical')+' curves vs Schedule D · Design Ch '+fc(a)+' → '+fc(b),ticks,segs,bands,curves,cols,grid,
         lane:'Curve report · tagged '+sp.curves[0].v_tagged,schedLine:'Schedule D requires '+sp.required_speed+' km/h for '+(sec?fc(sec[0])+' → '+fc(sec[1]):'this stretch'),
         schedLoc:sp.schedule_ref.text,openD:()=>this.openLb(sp.schedule_ref.evidence_id)};
@@ -821,7 +823,7 @@ const App={
       locs:x.locators.map(t=>({t})),open:()=>x.kind==='observation'?this.openObs(x.id):this.go('submission')};});},
     regEmpty(){return !this.regRaw.length;},
     // criteria
-    rules(){return (this.criteria?this.criteria.rules:[]).map(r=>({id:r.id,t:r.text,cl:r.clause,ed:r.edition,eff:r.effective,w:r.wording,v:r.version,used:r.used_by.map(x=>({id:x,open:()=>this.openObs(x)})),unused:!r.used_by.length}));},
+    rules(){return (this.criteria?this.criteria.rules:[]).map(r=>({id:r.id,t:r.text,cl:r.clause,ed:r.edition,eff:r.effective,ver:r.verified||'',w:r.wording,v:r.version,used:r.used_by.map(x=>({id:x,open:()=>this.openObs(x)})),unused:!r.used_by.length}));},
     critBadge(){return this.criteria?'Criteria pack '+this.criteria.version+' · '+this.criteria.review_status:'';},
     footRight(){return (this.criteria?'Criteria pack '+this.criteria.version:'')+(this.run?' · run '+this.run.id:'');},
     // lightbox
