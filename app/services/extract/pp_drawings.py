@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pymupdf
 
+from app.services.extract import textlayer
 from app.services.extract.base import Fact, Failure, Loc, union
 from app.services.extract.normalise import CLASS_LABEL, fmt_ch, parse_chainage, parse_span, same_span, structure_class
 
@@ -16,7 +17,7 @@ _FIELD = re.compile(r"^\s*(TYPE|CHAINAGE|SPAN)\s*[:\-]?\s*(.*)$", re.I)
 def _callouts(page: pymupdf.Page) -> list[dict]:
     mat = page.rotation_matrix
     out = []
-    for b in page.get_text("dict")["blocks"]:
+    for b in textlayer.blocks(page)["blocks"]:
         cur = None
         for line in b.get("lines", []):
             text = "".join(s["text"] for s in line["spans"]).strip()

@@ -15,7 +15,7 @@ import yaml
 from app.core.config import settings
 from app.services import ingest_service, match_service, request_service
 from app.services.checks import r01_attributes as r01, r02_counts as r02, r03_speed as r03, r04_completeness as r04, r06_hygiene as r06
-from app.services.extract import cost_estimate, curve_report, patsc_ppt, pp_drawings, sched_a, sched_b, sched_d
+from app.services.extract import cost_estimate, curve_report, patsc_ppt, pp_drawings, sched_a, sched_b, sched_d, textlayer
 from app.services.extract.base import Fact, Failure, Loc
 from app.services.extract.normalise import CLASS_LABEL, fmt_ch, span_text
 
@@ -48,13 +48,22 @@ class EvidenceIndex:
         self.items: dict[str, dict] = {}
 
     def add(self, eid: str, source: str, loc: Loc, label: str, discrepant: bool = False, source_name: str | None = None) -> dict:
+        if loc.kind == "page" and textlayer.was_ocr(loc.file, loc.page) and not loc.text.endswith("· OCR"):
+            loc.text = f"{loc.text} · OCR"  # the officer should check the image, not trust recognised text blindly
         self.items[eid] = {"source": source, "source_name": source_name or SOURCE_NAME[source], "label": label, "locator": loc.text,
                            "discrepant": discrepant, "kind": loc.kind, "file": loc.file, "page": loc.page, "rect": loc.rect,
-                           "sheet": loc.sheet, "grid": loc.grid, "highlight": loc.highlight}
+                           "sheet": loc.sheet, "grid": loc.grid, "highlight": loc.highlight, "ocr": loc.text.endswith("· OCR")}
         return {"text": loc.text, "evidence_id": eid}
 
 
 # ---------------------------------------------------------------- helpers
+def _ocr_fact(root: Path) -> str:
+    if not textlayer.ocr_available():
+        return "off (Tesseract not found): image-only pages are reported, not read"
+    n = len(textlayer.ocr_pages())
+    return f"{textlayer.engine_version()} (local, {settings.OCR_LANGUAGE}, {settings.OCR_DPI} dpi, table rules removed) · {n} page{'s' if n != 1 else ''} without a text layer read by OCR"
+
+
 def _label(cls: str) -> str:
     return CLASS_LABEL.get(cls, cls)
 
@@ -278,7 +287,7 @@ def _project(files: list[ingest_service.FileInfo], sched_b_file: ingest_service.
     if sched_b_file:
         import pymupdf
         with pymupdf.open(sched_b_file.path) as doc:
-            head = " ".join(doc[min(1, doc.page_count - 1)].get_text().split())[:600]
+            head = " ".join(textlayer.text(doc[min(1, doc.page_count - 1)]).split())[:600]
     nh = re.search(r"\bNH[-\s]?(\d{1,4}[A-Z]?)\b", head)
     chs = re.findall(r"Design\s+Ch\.?\s*(\d{1,3}\+\d{3})", head)
     sect = re.search(r"\bof\s+((?:(?!\bof\b).)+?)\s+Section", head)  # the last "of …" before "Section"
@@ -320,6 +329,7 @@ def run(progress: Progress | None = None, stage: Callable[[int, str], None] | No
     root = root or settings.DATA_DIR
     out_dir = out_dir or settings.analysis_dir
     out_dir.mkdir(parents=True, exist_ok=True)
+    textlayer.reset()
     files = ingest_service.inventory(root)
     for f in files:
         progress(f.name, "queued", 0)
@@ -555,7 +565,8 @@ def run(progress: Progress | None = None, stage: Callable[[int, str], None] | No
         "project": project,
         "run_facts": {"files": len(files), "pages": units["pp"], "sheets": units["sheets"], "slides": units["slides"],
                       "extractor_version": EXTRACTOR_VERSION, "request_drafter": drafter,
-                      "criteria_pack": f"{criteria['version']} ({criteria['review_status']})"},
+                      "criteria_pack": f"{criteria['version']} ({criteria['review_status']})",
+                      "ocr": _ocr_fact(root)},
         "files": files_out,
         "deliverables": deliverables,
         "observations": observations,
@@ -571,6 +582,7 @@ def run(progress: Progress | None = None, stage: Callable[[int, str], None] | No
                      + [{"asset_class": f"{k.capitalize()} curves", "eligible": n, "agree": n - len(fl), "conflict": len(fl), "uncertain": 0, "not_assessed": 0}
                         for k, (n, fl) in cov_speed.items() if n],
                      "failures": [{"file": Path(fl.file).name, "reason": fl.reason, "locator": fl.locator} for fl in failures],
+                     "ocr_pages": [{"file": Path(f).name, "page": p + 1, "chars": n, "confidence": c} for f, p, n, c in textlayer.ocr_pages()],
                      "evaluation": None, "held_out_frozen_on": None},
         "revision_diff": {"from": project["revision"], "to": project["revision"], "items": []},
         "criteria": criteria,

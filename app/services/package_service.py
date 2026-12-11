@@ -219,6 +219,9 @@ def coverage() -> Coverage:
         labelled = score_heldout()
         if labelled and cov.get("evaluation"):
             cov["evaluation"]["sets"].append(labelled)
+        from app.services import ocr_eval_service
+        if ocr_eval_service.result_path().exists() and cov.get("evaluation"):
+            cov["evaluation"]["sets"].append(ocr_eval_service.as_set(json.loads(ocr_eval_service.result_path().read_text(encoding="utf-8"))))
         held = heldout_status()
         if held:
             cov["held_out_frozen_on"] = held["frozen_on"]

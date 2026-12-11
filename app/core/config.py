@@ -32,6 +32,15 @@ class Settings(BaseSettings):
     # Consultant-request drafts from the LLM (wording only; checks never use it). Off = templates only.
     LLM_DRAFTS: bool = True
 
+    # OCR for PDF pages without a text layer (Tesseract through PyMuPDF; open source, runs locally).
+    # TESSERACT_CMD empty = find tesseract on PATH or in the default install folder.
+    OCR_ENABLED: bool = True
+    OCR_DPI: int = 300
+    OCR_LANGUAGE: str = "eng"
+    OCR_MIN_DIGIT_CONF: float = 0.0  # numbers Tesseract is less sure of are treated as unread (0 = off: measured not to help)
+    TESSERACT_CMD: str = ""
+    TESSDATA_DIR: str = ""  # only if the language data is not in Tesseract's default folder
+
     # Match gate (metres): same class + chainage within EXACT is the same asset; within TOLERANCE an officer decides.
     MATCH_EXACT_M: float = 1.0
     MATCH_TOLERANCE_M: float = 50.0  # culverts (closely spaced)

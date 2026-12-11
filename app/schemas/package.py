@@ -51,6 +51,7 @@ class RunFacts(BaseModel):
     extractor_version: str
     request_drafter: str
     criteria_pack: str
+    ocr: str = "not used"  # OCR engine and how many image-only pages it read
 
 
 class Run(BaseModel):
@@ -72,7 +73,7 @@ class PackageFile(BaseModel):
     name: str
     type: str
     size: str
-    text_layer: Literal["Yes", "Partial", "No"]
+    text_layer: Literal["Yes", "Partial", "No", "Partial · OCR", "No · OCR"]
     hash: str
     status: Literal["read", "partial", "unreadable"]
     note: str = ""
@@ -193,9 +194,17 @@ class Evaluation(BaseModel):
     sets: list[EvalSet]
 
 
+class OcrPage(BaseModel):
+    file: str
+    page: int  # 1-based
+    chars: int  # characters recognised
+    confidence: float | None = None  # mean Tesseract word confidence, 0-100
+
+
 class Coverage(BaseModel):
     rows: list[CoverageRow]
     failures: list[ExtractionFailure]
+    ocr_pages: list[OcrPage] = []  # pages without a text layer that were read by OCR
     evaluation: Evaluation | None = None  # None until a real evaluation run exists
     held_out_frozen_on: str | None = None
     held_out_labelled: Ratio | None = None  # team-labelled extraction set: rows labelled / rows frozen

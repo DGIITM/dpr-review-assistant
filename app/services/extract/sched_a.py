@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pymupdf
 
+from app.services.extract import textlayer
 from app.services.extract.normalise import parse_chainage
 
 _ROW = re.compile(r"(?:^|\s)\d{1,3}\.?\s+(\d{2,3}\+\d{3})\s+(\d{2,3}\+\d{3})\s+(\d{2,6}(?:\.\d+)?)\s")
@@ -19,7 +20,7 @@ def existing_extent(path: Path) -> tuple[tuple[float, int], tuple[float, int]] |
     rows: list[tuple[float, float, int]] = []
     with pymupdf.open(path) as doc:
         for pno in range(doc.page_count):
-            text = " ".join(doc[pno].get_text().split())
+            text = " ".join(textlayer.text(doc[pno]).split())
             for m in _ROW.finditer(text):
                 a, b, length = parse_chainage(m.group(1)), parse_chainage(m.group(2)), float(m.group(3))
                 if a is not None and b is not None and b > a and abs((b - a) * 1000 - length) <= 2:

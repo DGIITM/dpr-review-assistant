@@ -397,6 +397,10 @@ body{margin:0;background:#f5f5f7;-webkit-font-smoothing:antialiased;font-family:
           <div class="panel-h">Extraction failures · {{ fails.length }}</div>
           <div v-for="x in fails" :key="x.file+x.loc" style="display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;padding:8px 16px;border-bottom:1px solid #ececf0"><div><div class="mono" style="font-size:12px">{{ x.file }}</div><div class="sub" style="font-size:12px">{{ x.why }}</div></div><span class="mono" style="justify-self:end;align-self:center;font-size:12px;color:#0066cc">{{ x.loc }}</span></div>
           <div v-if="!fails.length" class="sub" style="padding:12px 16px">No extraction failures in this run.</div>
+          <template v-if="ocrPages.length">
+            <div class="panel-h" style="border-top:1px solid #ececf0">Read by OCR · {{ ocrPages.length }} page{{ ocrPages.length===1?'':'s' }} <span class="sub" style="font-weight:400">(no text layer; values from these pages are marked OCR, check the image)</span></div>
+            <div v-for="x in ocrPages" :key="x.file+x.page" style="display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;padding:6px 16px;border-bottom:1px solid #ececf0"><span class="mono" style="font-size:12px">{{ x.file }}</span><span class="mono" style="justify-self:end;font-size:12px;color:#424245">p.{{ x.page }} · {{ x.chars }} chars<template v-if="x.confidence!=null"> · conf {{ Math.round(x.confidence) }}</template></span></div>
+          </template>
         </div>
         <div class="panel">
           <div class="panel-h">Run facts</div>
@@ -798,8 +802,9 @@ const App={
     matchOpen(){return this.undecided;},
     // coverage
     fails(){return (this.coverage?this.coverage.failures:[]).map(x=>({file:x.file,why:x.reason,loc:x.locator}));},
+    ocrPages(){return (this.coverage&&this.coverage.ocr_pages)||[];},
     runFacts(){const r=this.run;if(!r)return [];const f=r.facts;
-      return [['Files',f.files+' ('+f.pages+' pages · '+f.sheets+' sheets · '+f.slides+' slides)'],['Elapsed',r.elapsed_s!=null?dur(r.elapsed_s):'not timed (synthetic demo package)'],['Machine',f.machine],['Extractor',f.extractor_version],['Request drafter',f.request_drafter],['Criteria pack',f.criteria_pack],['Run ID',r.id+(r.started_at?' · '+new Date(r.started_at).toLocaleString():'')]].map(([k,v])=>({k,v}));},
+      return [['Files',f.files+' ('+f.pages+' pages · '+f.sheets+' sheets · '+f.slides+' slides)'],['Elapsed',r.elapsed_s!=null?dur(r.elapsed_s):'not timed (synthetic demo package)'],['Machine',f.machine],['Extractor',f.extractor_version],['Request drafter',f.request_drafter],['OCR',f.ocr||'not used'],['Criteria pack',f.criteria_pack],['Run ID',r.id+(r.started_at?' · '+new Date(r.started_at).toLocaleString():'')]].map(([k,v])=>({k,v}));},
     hasEval(){return !!(this.coverage&&this.coverage.evaluation);},
     evals(){const e=this.coverage&&this.coverage.evaluation;if(!e)return [];return e.sets.map(s=>({name:s.name,sub:s.description,rows:s.rows.map(r=>({f:r.family,p:ratio(r.precision),r:ratio(r.recall)})),fa:ratio(s.false_alerts),loc:ratio(s.locator_hits),faL:s.false_alerts_label||'False alerts on clean controls',locL:s.locator_label||'Evidence locator lands on correct region'}));},
     evalNote(){const c=this.coverage;if(!c)return '';const l=c.held_out_labelled;return c.held_out_frozen_on?'Team-labelled extraction set frozen on '+c.held_out_frozen_on+(l?' · labelled '+l.n+' / '+l.d+' rows':'')+'; scored once labelling is complete.':'Held-out set not yet frozen.';},

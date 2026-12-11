@@ -5,6 +5,8 @@ from pathlib import Path
 
 import openpyxl
 import pymupdf
+
+from app.services.extract import textlayer
 from pptx import Presentation
 
 KINDS = {".pdf": "PDF", ".xlsx": "XLSX", ".xlsm": "XLSX", ".pptx": "PPTX", ".kmz": "KMZ", ".kml": "KML", ".docx": "DOCX"}
@@ -43,7 +45,9 @@ def _pdf(path: Path) -> tuple[int, str, str]:
     with_text = sum(1 for i in sample if len(doc[i].get_text().strip()) > 40)
     doc.close()
     layer = "Yes" if with_text == len(sample) else ("No" if with_text == 0 else "Partial")
-    note = "" if layer == "Yes" else "Some sampled pages have no text layer (image only); those pages are not read"
+    if layer != "Yes" and textlayer.ocr_available():
+        return n, f"{layer} · OCR", ""  # image-only pages are read through OCR (textlayer), and listed on Coverage
+    note = "" if layer == "Yes" else "Some sampled pages have no text layer (image only); those pages are not read (OCR is off)"
     return n, layer, note
 
 
@@ -58,7 +62,7 @@ def inventory(root: Path) -> list[FileInfo]:
             if kind == "PDF":
                 units, layer, note = _pdf(p)
                 unit_name = "pp"
-                status = "read" if layer == "Yes" else "partial"
+                status = "read" if layer == "Yes" or layer.endswith("OCR") else "partial"
             elif kind == "XLSX":
                 wb = openpyxl.load_workbook(p, read_only=True)
                 units, unit_name, layer = len(wb.sheetnames), "sheets", "Yes"

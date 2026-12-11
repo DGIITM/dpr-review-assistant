@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pymupdf
 
+from app.services.extract import textlayer
 from app.services.extract.base import Loc, page_rows, union
 from app.services.extract.normalise import find_chainages
 
@@ -42,11 +43,11 @@ def extract(path: Path, rel: str) -> SchedD:
     for pno in range(doc.page_count):
         page = doc[pno]
         if out.vertical_min_speed is None:
-            text = " ".join(page.get_text().split())
+            text = " ".join(textlayer.text(page).split())
             m = re.search(r"vertical\s+profile\s+has\s+been\s+designed\s+for\s+(?:a\s+)?design\s+speed\s+of\s+at\s+least\s+(\d{2,3})\s*km", text, re.I)
             if m:
                 out.vertical_min_speed = int(m.group(1))
-                hits = page.search_for("Vertical profile has been designed")
+                hits = textlayer.search(page, "Vertical profile has been designed")
                 rect = tuple(hits[0] * page.rotation_matrix) if hits else None
                 out.vertical_loc = Loc(text=f"Sch D p.{pno + 1} · deviations from the Manual", file=rel, page=pno, rect=rect)
         rows = page_rows(page)

@@ -7,6 +7,8 @@ from typing import Any
 
 import pymupdf
 
+from app.services.extract import textlayer
+
 
 @dataclass
 class Loc:
@@ -48,8 +50,11 @@ class Row:
 
 
 def page_rows(page: pymupdf.Page, tol: float = 3.0) -> list[Row]:
-    """Group the page's words into visual rows (same baseline), left to right."""
-    words = page.get_text("words")
+    """Group the page's words into visual rows (same baseline), left to right.
+    OCR boxes sit less exactly on the baseline than printed text, so OCR'd pages get a little more tolerance."""
+    if textlayer.is_ocr(page):
+        tol = max(tol, 5.0)
+    words = textlayer.words(page)
     mat = page.rotation_matrix
     rows: list[list] = []
     for w in sorted(words, key=lambda w: (round(w[3]), w[0])):

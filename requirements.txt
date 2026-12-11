@@ -16,6 +16,9 @@ pymupdf==2.2
 openpyxl==3.1.5
 python-pptx==1.0.2
 
+# --- OCR (image-only pages; also needs the Tesseract program: see README) ---
+numpy==2.5.5
+
 # --- LLM client (Ollama local HTTP API) ---
 httpx==0.29.0
 
