@@ -48,7 +48,7 @@ def extract(path: Path, rel: str) -> SchedD:
             if m:
                 out.vertical_min_speed = int(m.group(1))
                 hits = textlayer.search(page, "Vertical profile has been designed")
-                rect = tuple(hits[0] * page.rotation_matrix) if hits else None
+                rect = tuple(textlayer.enclosing_block(page, hits[0]) * page.rotation_matrix) if hits else None
                 out.vertical_loc = Loc(text=f"Sch D p.{pno + 1} · deviations from the Manual", file=rel, page=pno, rect=rect)
         rows = page_rows(page)
         for row in rows:

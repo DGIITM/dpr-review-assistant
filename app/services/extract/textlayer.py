@@ -239,6 +239,21 @@ def blocks(page: pymupdf.Page) -> dict:
     return {"blocks": [{"type": 0, "lines": lines} for _, lines in sorted(out.items())]}
 
 
+def enclosing_block(page: pymupdf.Page, rect) -> pymupdf.Rect:
+    """The text block (paragraph or list item) around a search hit, so a highlight covers the whole statement
+    rather than its first words. Falls back to the hit itself."""
+    r = pymupdf.Rect(rect)
+    for b in blocks(page).get("blocks", []):
+        if b.get("type", 0) != 0 or not b.get("lines"):
+            continue
+        bb = pymupdf.Rect(b["lines"][0]["bbox"])
+        for ln in b["lines"]:
+            bb |= pymupdf.Rect(ln["bbox"])
+        if bb.intersects(r) and bb.height < 0.4 * page.rect.height:
+            return bb | r
+    return r
+
+
 def search(page: pymupdf.Page, needle: str) -> list[pymupdf.Rect]:
     """Case-insensitive, within one OCR line (as PyMuPDF's search_for, which callers re-check)."""
     ws = _ocr_words(page)

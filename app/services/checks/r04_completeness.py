@@ -54,15 +54,15 @@ def _short(fi: FileInfo) -> str:
 
 
 def _locate(page, ref_text: str, attached_text: str):
-    """The occurrence of the reference that sits closest to its 'attached/enclosed' word, in displayed
-    coordinates. search_for is case-insensitive and matches inside words, so the hit text is re-checked."""
+    """The occurrence of the reference that sits closest to its 'attached/enclosed' word, widened to its
+    paragraph or list item, in displayed coordinates. search_for is case-insensitive and matches inside words, so the hit text is re-checked."""
     hits = [h for h in textlayer.search(page, ref_text)
             if ref_text in " ".join(textlayer.textbox(page, h + (-1, -1, 1, 1)).split())] or textlayer.search(page, ref_text)
     if not hits:
         return None
     anchors = textlayer.search(page, attached_text)
     best = min(hits, key=lambda h: min((abs(h.y0 - a.y0) * 4 + abs(h.x0 - a.x0) for a in anchors), default=0))
-    return tuple(best * page.rotation_matrix)
+    return tuple(textlayer.enclosing_block(page, best) * page.rotation_matrix)
 
 
 def references(docs: list[FileInfo]) -> dict[str, list[Reference]]:
