@@ -1,0 +1,50 @@
+"""All configuration, loaded from environment / .env. Never hardcode these elsewhere."""
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ROOT_DIR = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=ROOT_DIR / ".env", env_file_encoding="utf-8", extra="ignore")
+
+    APP_NAME: str = "DPR Review Assistant"
+    HOST: str = "127.0.0.1"
+    PORT: int = 8000
+
+    # "mock": serve the synthetic demo package (safe to commit, used for UI work and tests).
+    # "real": serve the output of the extraction/validation pipeline over DATA_DIR (confidential, never committed).
+    DATA_MODE: str = "mock"
+    DATA_DIR: Path = ROOT_DIR / "data" / "package"
+    RUNTIME_DIR: Path = ROOT_DIR / "runtime"
+
+    # One line to switch to PostgreSQL in production, e.g. postgresql+psycopg://user:pass@host/db
+    DATABASE_URL: str = f"sqlite:///{(ROOT_DIR / 'runtime' / 'dpr_review.db').as_posix()}"
+
+    LLM_PROVIDER: str = "ollama"
+    OLLAMA_URL: str = "http://127.0.0.1:11434"
+    OLLAMA_MODEL: str = "qwen3:8b"
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-2.5-flash"
+
+    LLM_TIMEOUT_S: float = 60.0
+    # Consultant-request drafts from the LLM (wording only; checks never use it). Off = templates only.
+    LLM_DRAFTS: bool = True
+
+    # Match gate (metres): same class + chainage within EXACT is the same asset; within TOLERANCE an officer decides.
+    MATCH_EXACT_M: float = 1.0
+    MATCH_TOLERANCE_M: float = 50.0  # culverts (closely spaced)
+    MATCH_TOLERANCE_LARGE_M: float = 100.0  # bridges, underpasses, FOBs, flyovers
+    SPAN_TOLERANCE_M: float = 0.05
+
+    FRONTEND_DIR: Path = ROOT_DIR / "frontend"
+    FIXTURES_DIR: Path = ROOT_DIR / "app" / "fixtures" / "mock"
+    CRITERIA_FILE: Path = ROOT_DIR / "app" / "criteria" / "criteria_pack.yaml"
+
+    @property
+    def analysis_dir(self) -> Path:
+        return self.RUNTIME_DIR / "analysis"
+
+
+settings = Settings()

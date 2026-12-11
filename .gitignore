@@ -1,0 +1,30 @@
+# NHAI sample data: provided solely for the hackathon, must never be shared or published
+data/
+*.dwg
+*.dxf
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Secrets
+.env
+
+# NHAI sample DPR package as downloaded (confidential)
+*.zip
+*.rar
+
+# Notes containing values extracted from the confidential sample data
+research/00_data_inventory.md
+
+# UI design prototype: contains real values from the sample package (reference only)
+DPR Review Assistant prototype (1)/
+
+# Local database and run outputs
+*.db
+runtime/
+
+# Hackathon notice (organiser document, not ours to redistribute)
+Hackathon Notice extended.pdf
