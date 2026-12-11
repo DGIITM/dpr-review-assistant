@@ -8,24 +8,11 @@ from pathlib import Path
 
 import pymupdf
 
-from app.services.extract import textlayer
+from app.services.extract import layout, textlayer
 from app.services.extract.base import Fact, Failure, Loc, Row, page_rows, union
 from app.services.extract.normalise import CLASS_LABEL, parse_chainage, parse_span, structure_class
 
-# section number → (default class or None = take from heading, proposal)
-SECTIONS = {
-    "2.9.2": ("VUP", "New construction"),
-    "2.9.3": ("LVUP", "New construction"),
-    "2.9.4": ("SVUP", "New construction"),
-    "2.9.5": ("PUP", "New construction"),
-    "2.9.8": ("FLY", "New construction"),
-    "7.2.2": ("HPC", "New construction"),
-    "7.2.5": ("BOX", "New construction"),
-    "7.2.8": ("BOX", "Reconstruction"),
-    "7.3.1": (None, "Reconstruction"),
-    "7.3.2": (None, "New construction"),
-    "7.6": ("FOB", "New construction"),
-}
+# Which sections hold which structures is in app/criteria/layouts.yaml (heading phrases, then section numbers).
 _SECTION = re.compile(r"^(\d{1,2}\.\d{1,2}(?:\.\d{1,2})?)\s+\(?[A-Za-z]")
 _DATA = re.compile(r"^(\d{1,3})\.?\s+(\d{1,3}\s*\+\s*\d{3})\b\s*(.*)$")
 _SR_ONLY = re.compile(r"^(\d{1,3})\.?\s+(\d{1,2}\s*[xX×]\s*[\d.]+.*)$")
@@ -70,7 +57,7 @@ def extract(path: Path, rel: str) -> tuple[list[Fact], dict, list[Failure]]:
     facts: list[Fact] = []
     summary: dict[str, tuple[int, Loc]] = {}
     failures: list[Failure] = []
-    section, heading_cls = None, None
+    section, rule, heading_cls = None, None, None
     ocr_p: set[int] = set()
     for pno in range(doc.page_count):
         if textlayer.is_ocr(doc[pno]):
@@ -80,23 +67,28 @@ def extract(path: Path, rel: str) -> tuple[list[Fact], dict, list[Failure]]:
             t = row.text.strip()
             m = _SECTION.match(t)
             if m and not _DATA.match(t):
-                section, heading_cls = m.group(1), None
+                number = m.group(1)
+                new_rule = layout.schedule_b_rule(t, number)
+                if new_rule is None and section and rule and number.startswith(section + "."):
+                    new_rule = rule  # an unrecognised sub-section stays inside its parent's table
+                else:
+                    section = number
+                rule, heading_cls = new_rule, None
             if section is None:
                 continue
-            base = section if section in SECTIONS else ".".join(section.split(".")[:3])
             if not _DATA.match(t) and not _SR_ONLY.match(t):
                 hm = _HEADING_CLASS.search(t)
                 if hm and len(t) < 90:
                     heading_cls = structure_class(hm.group(1))
-            if section == "7.7":
+            if rule == "summary":
                 sm = _SUMMARY.match(t)
                 cls = structure_class(sm.group(2)) if sm else None
                 if sm and cls and sm.group(3).isdigit():
-                    summary[cls] = (int(sm.group(3)), Loc(text=f"Sch B §7.7 p.{pno + 1} · {sm.group(2).strip()}", file=rel, page=pno, rect=row.rect))
+                    summary[cls] = (int(sm.group(3)), Loc(text=f"Sch B §{section} p.{pno + 1} · {sm.group(2).strip()}", file=rel, page=pno, rect=row.rect))
                 continue
-            if base not in SECTIONS:
+            if not rule:
                 continue
-            default_cls, proposal = SECTIONS[base]
+            default_cls, proposal = rule
             cls = default_cls or heading_cls
             dm = _DATA.match(t)
             system, rest, sr, rect = "design", None, None, row.rect
@@ -123,7 +115,7 @@ def extract(path: Path, rel: str) -> tuple[list[Fact], dict, list[Failure]]:
                 sr, ch, rest = so.group(1), parse_chainage(ch_row.text), so.group(2)
                 system = "existing" if any(re.search(r"existing", r.text, re.I) for r in near) else "design"
                 rect = union([row.rect, ch_row.rect] + [r.rect for r in near if re.search(r"existing", r.text, re.I)])
-            row_cls = structure_class(rest) if base == "7.2.2" else None
+            row_cls = structure_class(rest) if default_cls == "HPC" else None  # pipe-culvert tables can list other types per row
             cls = row_cls or cls
             if not cls:
                 failures.append(Failure(rel, "Structure row outside a recognised table heading", f"p.{pno + 1} · row {sr}"))
@@ -133,7 +125,7 @@ def extract(path: Path, rel: str) -> tuple[list[Fact], dict, list[Failure]]:
                 span = _ocr_span(rest)
             cross = _CROSSING.search(rest or "")
             attrs = {"proposal": proposal}
-            if base.startswith("2.9"):  # underpass tables: "*Clear Span Arrangement" then "Minimum Vertical Clearance (m)"
+            if default_cls in ("VUP", "LVUP", "SVUP", "PUP"):  # underpass tables: "*Clear Span Arrangement" then "Minimum Vertical Clearance (m)"
                 vc = re.search(r"\d{1,2}\s*[xX×]\s*\d{1,3}(?:\.\d+)?\s*m?\s+(\d{1,2}(?:\.\d{1,2})?)\b", rest or "")
                 if vc and 1.5 <= float(vc.group(1)) <= 9:
                     attrs["vertical_clearance_m"] = float(vc.group(1))

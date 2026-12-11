@@ -1,0 +1,80 @@
+# Layout profile: how the extractors recognise tables, columns and sections in a DPR package.
+# Consultants lay out the same information differently; a new layout is supported by adding a phrase
+# here, not by changing code. Patterns are case-insensitive regular expressions, tried in order.
+# Contains no package values.
+version: "1.0"
+
+schedule_b:
+  # Section heading phrase → class (null = take it from the nearest table heading, e.g. "Minor Bridges")
+  # and proposal. The first matching rule wins. A heading that matches no rule falls back to the standard
+  # Model Concession Agreement section numbers (section_numbers below); anything else is not read.
+  sections:
+    - {pattern: "light\\s+vehic(le|ular)\\s+under\\s*pass", cls: LVUP, proposal: New construction}
+    - {pattern: "small(er)?\\s+vehic(le|ular)\\s+under\\s*pass", cls: SVUP, proposal: New construction}
+    - {pattern: "(cattle|pedestrian)\\b.{0,20}under\\s*pass", cls: PUP, proposal: New construction}
+    - {pattern: "vehic(le|ular)\\s+under\\s*pass", cls: VUP, proposal: New construction}
+    - {pattern: "^fly\\s*overs?\\b", cls: FLY, proposal: New construction}
+    - {pattern: "(new|reconstruction)\\b.{0,30}pipe\\s+culverts?", cls: HPC, proposal: New construction}
+    - {pattern: "^(additional\\s+)?new\\s+(box\\s+)?culverts", cls: BOX, proposal: New construction}
+    - {pattern: "reconstruction\\s+of\\s+existing\\s+(box\\s+)?culverts", cls: BOX, proposal: Reconstruction}
+    - {pattern: "existing\\s+bridges\\s+to\\s+be\\s+re-?\\s*constructed", cls: null, proposal: Reconstruction}
+    - {pattern: "\\bbridges?\\b.{0,40}\\bre-?\\s*construct", cls: null, proposal: Reconstruction}
+    - {pattern: "^(additional\\s+)?new\\s+((minor|major)\\s+)?bridges", cls: null, proposal: New construction}
+    - {pattern: "\\bFOB\\b|foot\\s*over\\s*bridges?", cls: FOB, proposal: New construction}
+  summary: "summary\\s+of\\s+(culverts|bridges|structures)|structures?\\s+summary"
+  # Standard section numbers (fallback when a heading's wording matches no rule above)
+  section_numbers:
+    "2.9.2": [VUP, New construction]
+    "2.9.3": [LVUP, New construction]
+    "2.9.4": [SVUP, New construction]
+    "2.9.5": [PUP, New construction]
+    "2.9.8": [FLY, New construction]
+    "7.2.2": [HPC, New construction]
+    "7.2.5": [BOX, New construction]
+    "7.2.8": [BOX, Reconstruction]
+    "7.3.1": [null, Reconstruction]
+    "7.3.2": [null, New construction]
+    "7.6": [FOB, New construction]
+  summary_number: "7.7"
+
+estimate:
+  # Sheets holding structure tables, by name. If none matches, every sheet whose header row has a chainage
+  # column and a structure type or size column is read instead (and the run says so).
+  sheets: ["^bridges?$", "^culverts?$", "grade\\s*separat", "^structures?$", "^(vehicular\\s+)?under\\s*pass(es)?$"]
+  header_needs: "chainage|^ch\\.?$|^km$"
+  columns:
+    ch: {patterns: ["design\\s+ch(ainage|\\.)", "^chainage", "^ch\\.?\\s*(\\(km\\))?$", "^location", "^km$"], avoid: "existing|reverse|old"}
+    cls: {patterns: ["proposed\\s+(structure\\s+)?type", "^structure$", "type\\s+of\\s+struct", "^structure\\s+type", "^type$"]}
+    cls_fallback: {patterns: ["type\\s+of\\s+struct", "^structure$", "^description"]}
+    span: {patterns: ["no\\.?s?\\s*x\\s*span", "proposed\\s+struct(ure)?\\s*(size|\\()", "^size$", "span\\s+arrangement", "span", "^opening", "vent\\s*way", "^arrangement"], avoid: "existing|^type|type$"}
+    proposal: {patterns: ["^proposal", "^proposed\\s+(action|treatment)", "^treatment", "^remarks?$"]}
+
+curve_report:
+  horizontal: {sheets: ["^hcr", "horizontal\\s+curve", "^h\\.?\\s*curves?"], header_needs: ["radius", "start"]}
+  vertical: {sheets: ["^vcr", "vertical\\s+curve", "^v\\.?\\s*curves?"], header_needs: ["pvi|^vip", "^k\\b|k\\s*value"]}
+  k_table: {sheets: ["^k\\s*values?", "k\\s*table"], header_needs: ["stopping|ssd", "headlight|hsd"]}
+  columns:
+    h_no: ["^number$", "^no\\.?$", "^curve\\s+no", "^s\\.?\\s*no"]
+    h_radius: ["^radius(\\s*\\(m\\))?$", "^r\\s*\\(m\\)$"]
+    h_rmin: ["^minimum\\s+radius(\\s*\\(m\\))?$", "^min\\.?\\s+radius(\\s*\\(m\\))?$", "^r\\s*min"]
+    h_speed: ["design\\s+speed", "^speed", "^v\\s*\\(km"]
+    h_start: ["start\\s+(station|chainage)", "^from", "^tc$|^ts$"]
+    h_end: ["end\\s+(station|chainage)", "^to$", "^ct$|^st$"]
+    h_type: ["^type$", "^element"]
+    v_pvi: ["pvi\\s+(station|chainage)", "^pvi", "^vip"]
+    v_type: ["profile\\s+curve\\s+type", "^curve\\s+type", "^type$", "crest\\s*/\\s*sag"]
+    v_k: ["^k\\s*value", "^k$", "^k\\s*\\("]
+    v_speed: ["design\\s+speed", "^speed"]
+    k_speed: ["design\\s+speed", "^speed", "^v\\b"]
+    k_ssd: ["summit.*stopping", "crest.*(ssd|stopping)", "stopping"]
+    k_hsd: ["valley.*headlight", "sag.*(hsd|headlight)", "headlight"]
+
+deck:
+  structures_slide: ["proposed\\s+structures", "list\\s+of\\s+(proposed\\s+)?structures", "structures?\\s+details", "details\\s+of\\s+structures"]
+  summary_slide: ["proposed\\s+features", "salient\\s+features", "summary\\s+of\\s+(proposed\\s+)?structures"]
+  columns:
+    ch: ["chainage", "^ch\\.?$", "^location", "^km$"]
+    type: ["structure\\s*type", "type\\s+of\\s+structure", "^structure$", "^type$"]
+    span: ["span", "^size$", "^arrangement", "^opening"]
+    crossing: ["type\\s+of\\s+cross", "^crossing", "^nature\\s+of\\s+crossing"]
+    remarks: ["remark", "^proposal", "^treatment"]

@@ -1,41 +1,54 @@
-"""Cost estimate workbook: structure rows on the Bridge, Culvert and Grade Separator sheets.
+"""Cost estimate workbook: structure rows on the structure sheets (Bridge, Culvert, Grade Separator, …).
 
-Layouts differ per sheet, so columns are found from each table's header row. Values are the
-cached cell values (data_only); the locator is the exact row range on the sheet."""
+Which sheets and which columns are read comes from the layout profile (app/criteria/layouts.yaml): sheets by
+name, or, when no sheet name matches, by content (a header row with a chainage column and a structure type or
+size column). Columns are found from each table's header row by synonym. Values are the cached cell values
+(data_only); the locator is the exact row range on the sheet."""
 import re
 from pathlib import Path
 
 import openpyxl
 from openpyxl.utils import get_column_letter
 
+from app.services.extract import layout
 from app.services.extract.base import Fact, Failure, Loc, cell_str
 from app.services.extract.normalise import CLASS_LABEL, parse_chainage, parse_span, structure_class
 
-SHEETS = ("Bridge", "Culvert", "Grade Separator")
 _GRID_COLS = 12
 
 
-def _find(header: list[str], *pats: str, avoid: str | None = None) -> int | None:
-    for pat in pats:
-        for i, h in enumerate(header):
-            if re.search(pat, h, re.I) and not (avoid and re.search(avoid, h, re.I)):
-                return i
-    return None
-
-
 def is_header(texts: list[str]) -> bool:
-    return any(re.search(r"chainage", t, re.I) for t in texts) and len([t for t in texts if t]) >= 3
+    """A table header row: at least three cells, one of them a chainage heading (by pattern, or a close spelling)."""
+    if len([t for t in texts if t]) < 3:
+        return False
+    if any(re.search(layout.section("estimate", "header_needs"), t, re.I) for t in texts if t):
+        return True
+    ch = layout.section("estimate", "columns", "ch")
+    return layout.find_col(texts, ch["patterns"], ch.get("avoid")) is not None
 
 
 def columns(texts: list[str]) -> dict[str, int | None]:
     """Column indexes of a table header row (also used by the seeded evaluation to edit the same cells)."""
-    return {
-        "ch": _find(texts, r"design\s+chainage", r"^chainage", avoid=r"existing|reverse"),
-        "cls": _find(texts, r"proposed\s+type", r"^structure$", r"type\s+of\s+struct"),
-        "cls_fallback": _find(texts, r"type\s+of\s+struct", r"^structure$"),
-        "span": _find(texts, r"proposed\s+struct", r"^size$", r"span"),
-        "proposal": _find(texts, r"^proposal"),
-    }
+    spec = layout.section("estimate", "columns")
+    return {k: layout.find_col(texts, v["patterns"], v.get("avoid")) for k, v in spec.items()}
+
+
+def structure_sheets(wb) -> tuple[list[str], bool]:
+    """(sheet names to read, found by content?). Names from the layout profile first; else content discovery."""
+    pats = layout.section("estimate", "sheets")
+    named = [n for n in wb.sheetnames if layout.matches(n.strip(), pats)]
+    if named:
+        return named, False
+    found = []
+    for n in wb.sheetnames:
+        for row in wb[n].iter_rows(max_row=25, values_only=True):
+            texts = [cell_str(v) for v in row]
+            if is_header(texts):
+                c = columns(texts)
+                if c["ch"] is not None and (c["cls"] is not None or c["span"] is not None):
+                    found.append(n)
+                break
+    return found, True
 
 
 def _span(row: tuple, i: int | None):
@@ -65,10 +78,13 @@ def extract(path: Path, rel: str) -> tuple[list[Fact], list[Failure], int]:
     wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
     facts: list[Fact] = []
     failures: list[Failure] = []
-    for name in SHEETS:
-        if name not in wb.sheetnames:
-            failures.append(Failure(rel, f"Sheet '{name}' not found", rel))
-            continue
+    sheets, by_content = structure_sheets(wb)
+    if not sheets:
+        failures.append(Failure(rel, "No structure sheet found (by name or by a chainage + structure header)", rel))
+    elif by_content:
+        failures.append(Failure(rel, f"No sheet named as a structure sheet; read by content: {', '.join(sheets)[:150]}. "
+                                      "If some are older revisions or cost-detail sheets, name the right ones in layouts.yaml (estimate.sheets)", rel))
+    for name in sheets:
         rows = list(wb[name].iter_rows(values_only=True))
         cols, header_r, section_cls = None, None, None
         for r, row in enumerate(rows, 1):

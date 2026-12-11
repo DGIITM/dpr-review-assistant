@@ -8,16 +8,10 @@ from pathlib import Path
 
 from pptx import Presentation
 
+from app.services.extract import layout
 from app.services.extract.base import Fact, Failure, Loc
 from app.services.extract.normalise import CLASS_LABEL, parse_chainage, parse_span, structure_class
 
-_COLS = {
-    "ch": re.compile(r"chainage", re.I),
-    "type": re.compile(r"structure\s*type|type\s+of\s+structure", re.I),
-    "span": re.compile(r"span", re.I),
-    "crossing": re.compile(r"type\s+of\s+cross", re.I),
-    "remarks": re.compile(r"remark", re.I),
-}
 _GRID_COLS = 7
 
 
@@ -26,12 +20,13 @@ def _text(cell) -> str:
 
 
 def _columns(header: list[str]) -> dict[str, int]:
+    """Column positions from the layout profile's synonyms; the span column is never the type column."""
+    syn = layout.section("deck", "columns")
     cols: dict[str, int] = {}
-    for key, pat in _COLS.items():
-        for i, h in enumerate(header):
-            if pat.search(h) and i not in cols.values() and not (key == "span" and "type" in cols and cols["type"] == i):
-                cols.setdefault(key, i)
-                break
+    for key in ("ch", "type", "span", "crossing", "remarks"):
+        i = layout.find_col(header, syn[key], used=list(cols.values()))
+        if i is not None:
+            cols[key] = i
     return cols
 
 
@@ -53,7 +48,7 @@ def summary_counts(prs) -> dict[str, tuple[int, Loc, str]]:
     out: dict[str, list] = {}
     for sno, slide in enumerate(prs.slides, 1):
         title = " ".join(sh.text_frame.text for sh in slide.shapes if sh.has_text_frame)
-        if not re.search(r"proposed\s+features", title, re.I):
+        if not layout.matches(title, layout.section("deck", "summary_slide")):
             continue
         for tno, sh in enumerate(s for s in slide.shapes if s.has_table):
             table = [[_text(c) for c in row.cells] for row in sh.table.rows]
@@ -89,7 +84,7 @@ def extract(path: Path, rel: str) -> tuple[list[Fact], list[Failure], int, dict]
     failures: list[Failure] = []
     for sno, slide in enumerate(prs.slides, 1):
         title = " ".join(sh.text_frame.text for sh in slide.shapes if sh.has_text_frame)
-        if not re.search(r"proposed\s+structures", title, re.I):
+        if not layout.matches(title, layout.section("deck", "structures_slide")):
             continue
         labels = [(sh.top, sh.text_frame.text.strip()) for sh in slide.shapes if sh.has_text_frame and sh.text_frame.text.strip()]
         tables = [sh for sh in slide.shapes if sh.has_table]

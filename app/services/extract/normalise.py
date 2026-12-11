@@ -50,6 +50,9 @@ def structure_class(text: str | None) -> str | None:
     return None
 
 
+_KM = re.compile(r"\s*(?:km\.?|ch\.?)?\s*(\d{1,3}\.\d{3})\s*(?:km)?\s*", re.I)
+
+
 def parse_chainage(value) -> float | None:
     """'31+240' → 31.24 km. Integers ≥ 1000 are metres (31240 → 31.24). Returns None if absent."""
     if value is None:
@@ -58,7 +61,9 @@ def parse_chainage(value) -> float | None:
         return round(value / 1000, 3) if value >= 1000 else round(float(value), 3)
     m = _CH.search(str(value))
     if not m:
-        return None
+        # a cell that is only a kilometre value: "31.240", "Km 31.240", "31.240 km" (three decimals = metres)
+        k = _KM.fullmatch(str(value))
+        return round(float(k.group(1)), 3) if k else None
     return round(int(m.group(1)) + int(m.group(2)) / 1000, 3)
 
 
