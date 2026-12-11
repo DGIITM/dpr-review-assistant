@@ -16,24 +16,28 @@ python run.py                     # http://127.0.0.1:8000
 
 The default is `DATA_MODE=mock`, which serves a **synthetic** demo package: every name and value in it is fictional. Everything runs locally. The UI libraries are vendored in `frontend/vendor/` (Vue 3.5.47, Bootstrap 5.3.9), so the app works with no internet connection.
 
+**OCR (for scanned pages).** Install Tesseract 5 (free, open source): on Windows the UB Mannheim installer, on Linux `apt install tesseract-ocr`. The app finds it on `PATH` or in the default Windows folders; otherwise set `TESSERACT_CMD`. Without it, image-only pages are listed as not read and everything else works.
+
 ## Real mode: analyse a DPR package
 
-Put the package under `data/<name>/` (gitignored), then in `.env`:
+Put packages under `data/<name>/` (gitignored), then in `.env`:
 
 ```
 DATA_MODE=real
-DATA_DIR=data/<name>
+DATA_DIR=data/<name>          # the package shown at start-up
 ```
 
-Start `python run.py` and click **Run analysis**. The pipeline runs in a background thread with per-file progress, then the review desk fills with real observations. On a laptop a 15-file, 650-page package takes about 25 s.
+Start `python run.py`. The **DPR package** menu in the header lists every package folder under `data/`; **＋ Upload .zip** adds a new one (unpacked into `data/uploads/`, DPR file types only, size-capped). Pick a package and click **Run analysis**. Each package keeps its own analysis, evaluations and officer decisions. The pipeline runs in a background thread with per-file progress, then the review desk fills with real observations. On a laptop a 15-file, 650-page package takes about 25 s.
 
 | Stage | What happens |
 |---|---|
 | Inventory | file list, page/sheet/slide counts, text-layer check, content hash |
-| Extraction | Schedule B structure tables and summary; P&P drawing callouts; PATSC deck tables and summary slides; estimate sheets; curve report (horizontal and vertical curves, K table); Schedule D speed sections and deviation clauses |
+| Extraction | Schedule B structure tables and summary; P&P drawing callouts (including callouts cut at a sheet edge); PATSC deck tables and summary slides; estimate sheets; curve report (horizontal and vertical curves, K table); Schedule D speed sections and deviation clauses; the alignment KMZ (extent, continuity, map positions). Pages without a text layer are read by OCR |
 | Matching | same asset = same class + design chainage (within 1 m). The disputed value (span) is never used for identity. Near matches go to **Match review** for the officer, never into the queue |
-| Checks | R-01 attribute agreement · R-02 summary vs list counts · R-03 design speed vs Schedule D · R-04 referenced documents missing · R-05/R-06 housekeeping. Wording and thresholds are in `app/criteria/criteria_pack.yaml` |
+| Checks | R-01 attribute agreement · R-02 summary vs list counts · R-03 design speed vs Schedule D · R-04 referenced documents missing · R-05/R-06 housekeeping · R-07 underpass clearances, R-08 pipe culvert diameter, R-09 curve radius against IRC:SP:84-2019 (clauses verified against the published text). Wording and thresholds are in `app/criteria/criteria_pack.yaml` |
 | Drafting | an optional local LLM rewords each consultant request (see below) |
+
+**Other consultants' layouts.** Section headings, sheet names, slide titles and column headings are recognised from `app/criteria/layouts.yaml` (synonyms, with a close-spelling fallback), and tables are found by their content when no name matches; the run says when it had to do that. A new layout is usually a line in that file, not a code change.
 
 The output goes to `runtime/analysis/` (gitignored, because it contains package values): `analysis.json` has the same shapes as the mock fixture, and `evidence.json` maps every value to its page region or cell range. Observation IDs stay stable across re-runs, so officer decisions carry over.
 
@@ -47,18 +51,19 @@ Drafts are cached, so only new or changed observations are re-drafted. If Ollama
 ## Evaluation (no engineer available)
 
 ```bash
-python scripts/run_seeded_eval.py      # seeded synthetic defects + a clean control (about 3 min)
-python scripts/freeze_heldout.py       # freeze the team-labelled extraction set (once)
+python scripts/run_seeded_eval.py      # seeded synthetic defects + a clean control (about 4 min)
+python scripts/freeze_heldout.py       # freeze the held-out extraction set (once)
+python scripts/check_heldout.py --write  # label it by an independent re-read of each source (see below)
+python scripts/check_evidence.py       # re-read every evidence tile behind the visible queue (server running)
+python scripts/run_ocr_eval.py         # OCR on image-only copies of Schedule B, scored against the text layer
+python scripts/run_layout_eval.py      # nine re-laid-out copies of the package's files, scored against the originals
 ```
 
 **Seeded tests.** These plant known defects in hard-linked copies of the package: span changes in the estimate and deck, deleted rows, a 30 m chainage shift, a near-duplicate structure 20 m away, and deck summary counts. Each copy is scored against a clean control. Results go to `runtime/eval/evaluation.json` and appear on the **Coverage** screen as counts with denominators: recall and precision per check family, false alerts at untouched assets, and locator accuracy.
 
-**Held-out set.** `data/eval/heldout.csv` holds every third Schedule B bridge, culvert and underpass row. The team fills in the `label_*` columns. Once any row is labelled, Coverage shows a second set, "Team-labelled extraction". To label a row, open the source at `tool_locator` (or search it for `sch_b_chainage` when the tool found nothing), then fill in:
-- `label_link_correct`: **Y** if the tool linked the same structure as the Schedule B row; for a `not found` row, **Y** if the source really does not show that structure. Otherwise **N**.
-- `label_value_correct`: **Y** if `tool_value` is exactly what the source prints. Leave it blank for `not found` rows.
-- `label_note`: optional; say what is wrong.
+**Held-out set.** `data/eval/heldout.csv` holds every third Schedule B bridge, culvert and underpass row. With no engineer available, `check_heldout.py` labels it with a second reader that shares no parsing code with the extractors: raw worksheet rows, raw slide table rows, and OCR of each drawing callout rendered as an image. Rows the OCR cannot settle are listed, their crops are saved, and a visual check is entered with `H012=Y/Y:"note"`; the note says so. `check_evidence.py` does the same for every evidence tile behind the officer's queue. Both appear on Coverage as "AI-assisted" sets. A person can still label rows by hand (`label_link_correct`, `label_value_correct`: Y or N).
 
-Nothing is shown as engineer-confirmed. That set reads "pending" until an engineer reviews the findings.
+Nothing is shown as engineer-confirmed. That line reads "pending" until an engineer reviews the findings.
 
 ## Resubmission demo, sample outputs and the submission zip
 
@@ -70,6 +75,15 @@ python scripts/package_submission.py    # runtime/submission/DPR_Review_Assistan
 ```
 
 All four need real mode and an analysis, except `build_docs.py`. The deck's screenshots are read from `runtime/submission/deck_shots/`. `build_docs.py` and the findings PDF print through Google Chrome (set `CHROME=<path>` if it isn't in the default place). The zip's source folder holds exactly the files git would track, and the script refuses to package anything under `data/` or `runtime/`.
+
+## Docker
+
+```bash
+docker compose up --build          # app + Tesseract, and Ollama as a second service; http://localhost:8000
+docker compose exec ollama ollama pull qwen3:8b   # once, for request wording
+```
+
+`./data` and `./runtime` are mounted, never copied into the image. Set `PACKAGE=<folder>` for the start-up package, or pick one in the desk. PostgreSQL is a commented service in `docker-compose.yml`.
 
 ## Test
 
@@ -90,8 +104,8 @@ The real-mode contract test (`tests/test_real_contract.py`) runs only on a machi
 | `app/routes/` | thin HTTP layer |
 | `app/services/` | package data, officer actions, evidence rendering, exports, runs, pipeline, matching, LLM drafts, evaluation |
 | `app/services/extract/` | one extractor per source document |
-| `app/services/checks/` | rules R-01 to R-06 |
-| `app/criteria/` | the criteria pack (rule wording, severity basis; engineer review pending) |
+| `app/services/checks/` | rules R-01 to R-09 (R-07 to R-09: IRC:SP:84-2019) |
+| `app/criteria/` | the criteria pack (rule wording, severity basis, verified clause pages) and the layout profile `layouts.yaml` |
 | `scripts/` | evaluation runners, synthetic resubmission, sample outputs, document and zip builders |
 | `docs/` | concept note, technical documentation, deck, demo video script, API contract |
 | `app/fixtures/mock/` | synthetic demo package |

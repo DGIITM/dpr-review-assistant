@@ -242,3 +242,34 @@ Running record of what we did, what we decided and why, and what is open. Newest
 - Record the demo video from `docs/demo_video_script.md`.
 - Decide where the source link points (private or public repo). The sample outputs stay in the zip only.
 
+
+---
+
+## 11 Dec 2026 (Day 3): the four limits, and what else could decide acceptance
+
+**Decided with the team lead:** no engineer is available, so validation is done independently by the AI tooling and labelled "AI-assisted, not engineer-reviewed"; free open-source OCR; GitHub repo under the team lead's name only, pushed in segments with gaps.
+
+**1. Scanned pages (OCR).** Tesseract 5 (local) reads pages without a text layer: 300 dpi render, despeckle when noisy, table rules erased, repairs only on chainage-shaped tokens and serial numbers, results cached per page. Values read this way say "· OCR" in their locator. Evaluated on image-only copies of Schedule B (clean and degraded scans) against its own text layer.
+
+**2. Clauses.** The package declares IRC:SP:84-2019. Clauses were read in the published text and their pages recorded (criteria pack v0.5, `research/verification_log.md`). New rules: R-07 underpass clearances, R-08 pipe culvert diameter, R-09 curve radius. IRC:SP:23 and IRC:73 were not verified, so they are not cited.
+
+**3. Other layouts.** `app/criteria/layouts.yaml` holds section phrases, sheet and slide patterns, and column synonyms (close-spelling fallback); tables are found by content when no name matches, and the run says so. Readers were refactored with an exact parity check against their earlier output. `scripts/run_layout_eval.py` scores nine re-laid-out copies; two loose synonyms found by it were tightened. Discovery by content also picks up older-revision lists in a workbook: reported, and named in the run.
+
+**4. Validation without an engineer.** `scripts/check_heldout.py` labels the frozen held-out set by a second reader with no shared parsing code (raw cells, raw slide rows, OCR of drawing callouts); five unreadable crops were checked visually and noted. `scripts/check_evidence.py` re-reads every evidence tile behind the visible queue. It found two statement highlights that covered only the first words; they now cover the whole paragraph or list item.
+
+**Other limits addressed**
+- Alignment KMZ read (extent, continuity, map positions); drawing callouts cut at a sheet edge joined to their neighbour.
+- Package library: pick a package folder or upload a zip from the header; each package keeps its own analysis and evaluations.
+- Dockerfile and docker-compose (app + Tesseract, Ollama, optional PostgreSQL). Written; not built here (Docker engine not running on this machine).
+- Fixes found on the way: run facts did not show the OCR line; the seeded scorer mistook an IRC observation at the same asset for a merged duplicate.
+
+**Confidentiality**
+- A sweep found real chainages used as examples in OCR code, tests and a comment, and the sample project's name in a few research notes and `.gitignore`. All were replaced with synthetic values or generic wording, and the local (never pushed) history was rewritten to match. The raw-download folder is excluded through `.git/info/exclude`.
+
+**Checks**
+- Tests: 59 pass, with and without the package. The mock click-through passes 22/22 (no console errors, no external requests).
+- Seeded evaluation, held-out check, evidence check, OCR and layout evaluations re-run on the final code; docs, deck and sample outputs rebuilt from them.
+
+**Team action needed**
+- Run `gh auth login` so the repo can be created under the team lead's account.
+- Record the demo video from `docs/demo_video_script.md`.

@@ -14,6 +14,9 @@ The frontend (`frontend/index.html`) talks to this API only. The executable cont
 | POST | `/api/project/scope` | `Project` · body `{action: confirm\|unconfirm, reviewer}` | Submission |
 | GET | `/api/run` | `Run` (status, per-file progress, real machine facts) | run chip, running/failed states, Coverage |
 | POST | `/api/run?simulate=ok\|fail` | `Run` | "Run analysis" |
+| GET | `/api/packages` | `PackageEntry[]` (`id, name, location, source: folder\|upload\|demo, files, size_mb, active, analysed`) | header package menu |
+| POST | `/api/packages/select` | `PackageEntry[]` · `{id}`; 409 while a run is in progress or in mock mode | header package menu |
+| POST | `/api/packages/upload` | `PackageEntry` · multipart `file` (.zip; DPR file types kept, size-capped, no path escapes); 409 if rejected | header "Upload .zip" |
 | GET | `/api/files` | `PackageFile[]` | Submission |
 | GET | `/api/deliverables` | `Deliverable[]` (incl. `in_register`) | Submission |
 | POST | `/api/deliverables/{id}/events` | `Deliverable` · `{action: add_to_register\|remove_from_register, reviewer}` | Submission |
@@ -84,7 +87,11 @@ These observations carry `origin: "officer_confirmed_match"` and `related_match`
 
 **Chainage anchors.** `corridor.anchors: [{design, existing, source}]`. The UI interpolates existing chainage only between anchors and shows "—" outside them. With fewer than two anchors the "Existing" view is disabled. There is never a single global offset.
 
-**Evaluation.** `coverage.evaluation` stays `null` until something is measured. Its `sets` keep "Synthetic tests" (seeded defects), "Team-labelled extraction" and "Engineer-confirmed" separate, and are never merged. All numbers are `{n, d}` ratios, never bare percentages. Each set may override the wording of its two footer lines (`false_alerts_label`, `locator_label`). `held_out_frozen_on` and `held_out_labelled` (`{n, d}`) report the state of the frozen team-labelled set.
+**Evaluation.** `coverage.evaluation` stays `null` until something is measured. Its `sets` are kept separate and never merged: "Synthetic tests" (seeded defects), "Independent source check (AI-assisted)" (the held-out set), "Evidence behind the queue (AI-assisted)", "OCR on scanned copies" and "Layout variants". Engineer confirmation is always shown as pending. All numbers are `{n, d}` ratios, never bare percentages. Each set may override the wording of its two footer lines (`false_alerts_label`, `locator_label`). `held_out_frozen_on` and `held_out_labelled` (`{n, d}`) report the state of the frozen held-out set.
+
+**OCR and positions.** `run.facts.ocr` names the OCR engine and how many pages it read; `coverage.ocr_pages` lists them (`file, page, chars, confidence`). Locators of values read by OCR end in "· OCR". `corridor.alignment` summarises the alignment KMZ when present, and assets and observations with a chainage carry `position: [lat, lon]`.
+
+**Criteria.** Each rule may carry `verified`: where its clause was checked in the published text.
 
 **Request drafts.** An observation may carry `request_draft`: LLM wording that passed the grounding check. The UI labels it "AI-drafted · edit before issuing", and the register records the origin of the request that was issued (`ai_draft`, `template` or `officer_edited`).
 

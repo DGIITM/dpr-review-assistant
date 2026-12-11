@@ -41,9 +41,9 @@ The same structure is stated in the schedule, the drawing, the deck and the esti
 
 <div class="steps" markdown="1">
 
-1. **Read everything.** Every Schedule B structure, drawing callout, deck table, estimate row and curve, each with a page or cell locator
+1. **Read everything.** Every Schedule B structure, drawing callout, deck table, estimate row and curve, each with a page or cell locator. Scanned pages by local OCR; other layouts through an editable profile
 2. **Match by identity.** Class and design chainage only, never the disputed value. Near matches go to the officer, not to a guess
-3. **Check.** A short, published criteria pack: attributes, counts, design speed, completeness, arithmetic
+3. **Check.** A short, published criteria pack: attributes, counts, design speed, completeness, arithmetic, and IRC:SP:84-2019 clearances, pipe diameters and curve radii (clauses checked in the published text)
 4. **Raise observations.** One per asset and problem: every source value, evidence, severity basis, draft consultant request
 5. **Officer decides.** Accept / edit / dismiss / need evidence. Every action logged; register exported; resubmissions compared
 
@@ -78,26 +78,28 @@ The same structure is stated in the schedule, the drawing, the deck and the esti
 
 | | |
 |---|---|
-| Analysis time (laptop) | **about 25 s** |
-| Assets placed | **412** (182 structures in 10 classes, 230 curves) |
-| Observations raised | **24** (10 Major, 14 Minor) |
+| Analysis time (laptop) | **about 30 s** |
+| Checks run | **609** (182 structures, 230 curves, 197 IRC checks) |
+| Observations raised | **33** (10 Major, 23 Minor) |
 | Near matches for an officer | **27** pairs |
-| Not assessed (listed, not hidden) | **1** asset, 21 extraction failures |
+| Not assessed (listed, not hidden) | **1** asset, 4 extraction failures |
 
 </div>
 <div markdown="1">
 
-| Seeded synthetic tests (6 copies + control) | |
+| Measured, without an engineer | |
 |---|---|
-| Planted defects detected | **35 / 35** |
-| False alerts at untouched structures | **0 / 222** |
-| Locator lands on the edited row or slide | **29 / 29** |
+| Planted defects detected · false alerts | **35 / 35** · **0 / 222** |
+| Held-out rows re-read independently | **144 / 144** right |
+| Evidence values confirmed at the cited spot | **107 / 107** |
+| OCR, clean scan: structures recovered | **177 / 182** |
+| Layout variants fully read | **9 / 9** |
 | Engineer-confirmed precision | **pending** |
 
 </div>
 </div>
 
-<p class="note">Synthetic tests measure the checks on defect types they were built for, not engineering judgement. Nothing is presented as engineer-confirmed.</p>
+<p class="note">Measured against the package's own sources (AI-assisted independent re-reads) and synthetic edits, not engineering judgement. Nothing is presented as engineer-confirmed.</p>
 
 <!-- slide -->
 
@@ -114,9 +116,9 @@ The same structure is stated in the schedule, the drawing, the deck and the esti
 
 **AI where it is safe, rules where it decides**
 
-- Extraction, matching and checks are deterministic, tested code (44 tests)
+- Extraction, matching and checks are deterministic, tested code (59 tests)
 - A local LLM (Ollama) only *words* consultant requests. A draft is kept only if it passes a grounding check: no new numbers, every stated value kept, no uncited clauses
-- No IRC clause is cited until verified
+- IRC clauses cited only after checking the published text
 - Coverage screen shows what was *not* checked
 
 </div>
@@ -124,11 +126,11 @@ The same structure is stated in the schedule, the drawing, the deck and the esti
 
 **Stack**
 
-- Python, PyMuPDF, openpyxl, python-pptx
+- Python, PyMuPDF, openpyxl, python-pptx, Tesseract OCR
 - FastAPI, Pydantic v2, SQLAlchemy 2.0 (SQLite, or PostgreSQL with one setting)
 - One-file UI (Vue 3 + Bootstrap 5, vendored), works offline
 - Append-only audit events; Excel / PDF / JSON register
-- `python run.py` starts it
+- `python run.py` or `docker compose up`; pick or upload packages from the desk
 
 </div>
 </div>
@@ -142,10 +144,9 @@ The same structure is stated in the schedule, the drawing, the deck and the esti
 
 **Pilot (3 months)**
 
-- Verify and attach IRC/MoRTH clauses with NHAI engineers
-- Add clearances, widths and sight distance
+- Engineer review of the criteria pack and severities
+- Add widths and sight distance
 - Run on live DPRs from several consultants; measure engineer-confirmed precision and time saved
-- OCR for image-only pages
 
 </div>
 <div markdown="1">
@@ -161,10 +162,10 @@ The same structure is stated in the schedule, the drawing, the deck and the esti
 
 **Known limits today**
 
-- Parsers tuned on one package layout
-- No OCR yet
-- Clauses not yet attached
 - Engineer review pending
+- Layouts tested on re-laid-out copies of one package
+- Poor scans lose rows (reported, never invented)
+- No BOQ recomputation or cross-section checks yet
 
 </div>
 </div>
