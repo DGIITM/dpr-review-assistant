@@ -34,6 +34,9 @@ INDEX = """DPR Review Assistant: submission for NHAI Hackathon 8.0
 AI-assisted review and validation of Detailed Project Reports. Not an official NHAI product.
 Built {today}.
 
+>> DEMO VIDEO (3 min 20 s): https://drive.google.com/file/d/13nitysGypnUNu4XW5GRoVjor0HUniNBX/view?usp=sharing
+>> SOURCE CODE (GitHub):   https://github.com/DGIITM/dpr-review-assistant
+
 1_Concept_Note.pdf            solution, methodology, technology stack, intended application
 2_Technical_Documentation.pdf architecture, validation logic, performance and accuracy, limitations, roadmap
 3_Presentation.pdf            short slide deck with screenshots of the working prototype

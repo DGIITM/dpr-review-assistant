@@ -1,5 +1,20 @@
 # DPR Review Assistant
 
+> ## ▶ [Watch the 3-minute demo video](https://drive.google.com/file/d/13nitysGypnUNu4XW5GRoVjor0HUniNBX/view?usp=sharing)
+> The working prototype on the NHAI Hackathon 8.0 sample DPR package: real screens from a real run, with every finding opened at its source page or cells.
+
+[![Watch the 3-minute demo of the DPR Review Assistant](docs/media/demo-thumbnail.png)](https://drive.google.com/file/d/13nitysGypnUNu4XW5GRoVjor0HUniNBX/view?usp=sharing)
+
+### At a glance
+
+- **Every structure, across every document.** Each structure in Schedule B is cross-checked against the plan and profile drawings, the PATSC deck, the cost estimate and the curve report. On the sample package (650 pages, 84 sheets, 39 slides) one run raises 33 observations for review, each with its evidence.
+- **Every value traced.** Every value in a finding opens its source, with the cited value highlighted: the page region, or the cells and their sheet.
+- **Machine proposes, officer decides.** The officer accepts, edits or dismisses each finding, and every action is logged. A local language model drafts only the wording of the request to the consultant, and a draft that adds or drops a number is replaced by the template.
+- **Accuracy measured, not claimed.** 35 of 35 planted defects caught with 0 false alerts out of 222 clean checks; 144 of 144 held-out values confirmed by an independent re-read; 107 of 107 evidence values confirmed at their source. These checks are AI-assisted; engineer review is pending.
+- **Offline, on a laptop.** Free, open-source OCR reads scanned pages. IRC:SP:84 clauses are cited only where they were checked against the published text. Nothing leaves the machine.
+
+---
+
 An officer's review desk for highway Detailed Project Reports (DPRs). It cross-checks the technical schedules against the drawings, the PATSC deck, the cost estimate and the curve reports. Every finding comes with its evidence, its basis and a suggested request to the consultant. The officer accepts, edits or dismisses each finding; the machine only proposes.
 
 Built for NHAI Hackathon 8.0. Not an official NHAI product.
